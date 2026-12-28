@@ -10,8 +10,9 @@ from app.models.supplier import Supplier
 from app.models.purchase import Purchase
 from app.models.sale import Sale
 from app.models.user import User
+from app.models.stock_history import StockHistory
 
-from app.schemas.dashboard import DashboardSummary, EmployeeDashboardSummary
+from app.schemas.dashboard import DashboardSummary, EmployeeDashboardSummary, RecentActivityResponse
 from app.core.dependencies import check_password_change
 
 from fastapi import HTTPException
@@ -102,3 +103,70 @@ def get_dashboard_summary(
         "total_purchase_value": total_purchase_value,
         "total_sales_value": total_sales_value
     }
+
+# Fetch the latest activity across the ERP system
+
+
+@router.get("/activity", response_model=list[RecentActivityResponse])
+def get_recent_activity(
+    db: Session = Depends(get_db),
+    current_user: User = Depends(check_password_change)
+):
+    # Only Admin and Manager can view recent activity
+    if current_user.role not in ["Admin", "Manager"]:
+        raise HTTPException(
+            status_code=403,
+            detail="Activity access denied"
+        )
+
+    activities = []
+
+    # Get the latest sales created
+    sales = db.query(Sale).order_by(
+        Sale.created_at.desc()
+    ).limit(10).all()
+
+    for sale in sales:
+        activities.append({
+            "id": sale.id,
+            "activity_type": "Sale",
+            "description": f"Sale {sale.sale_number} created",
+            "created_at": sale.created_at
+        })
+
+    # Get the latest purchase orders created
+    purchases = db.query(Purchase).order_by(
+        Purchase.created_at.desc()
+    ).limit(10).all()
+
+    for purchase in purchases:
+        activities.append({
+            "id": purchase.id,
+            "activity_type": "Purchase",
+            "description": f"Purchase {purchase.purchase_number} created",
+            "created_at": purchase.created_at
+        })
+
+    # Get actual inventory changes
+    stock_records = db.query(StockHistory).order_by(
+        StockHistory.created_at.desc()
+    ).limit(10).all()
+
+    for record in stock_records:
+        activities.append({
+            "id": record.id,
+            "activity_type": "Inventory",
+            "description": (
+                f"{record.action}: {record.quantity} units "
+                f"of {record.product.name}"
+            ),
+            "created_at": record.created_at
+        })
+
+    # Combine all activities and show the newest 10
+    activities.sort(
+        key=lambda activity: activity["created_at"],
+        reverse=True
+    )
+
+    return activities[:10]

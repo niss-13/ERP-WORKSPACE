@@ -1,0 +1,26 @@
+
+/* Load Tailwind and Google Fonts first */
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap');
+@import "tailwindcss";
+
+/* Application colour palette */
+/* Refined ERP colour palette */
+:root {
+  --indigo: #34304F;
+  --lavender: #D3C2EC;
+  --coral: #EDC5BD;
+  --porcelain: #F1EAE6;
+  --mint: #C5DCCB;
+  --butter: #F6D58B;
+  --orchid: #A65BC4;
+  --pink: #E58ACB;
+  --icy-lavender: #DCCEFF;
+
+  --white: #FBF7F3;
+  --text-dark: #514768;
+  --text-muted: #928A9C;
+  --border: #E9DFDA;
+
+  --font-heading: 'Instrument Serif', serif;
+  --font-body: 'DM Sans', sans-serif;
+}

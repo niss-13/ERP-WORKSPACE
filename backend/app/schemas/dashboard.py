@@ -1,9 +1,10 @@
+
 from pydantic import BaseModel
 from decimal import Decimal
+from datetime import datetime
 
 
 class DashboardSummary(BaseModel):
-
     # Total records in each module
     total_employees: int
     total_products: int
@@ -21,7 +22,6 @@ class DashboardSummary(BaseModel):
 
 
 class EmployeeDashboardSummary(BaseModel):
-
     # Basic employee information
     employee_code: str
     first_name: str
@@ -31,3 +31,11 @@ class EmployeeDashboardSummary(BaseModel):
     # Inventory information employees can access
     total_products: int
     low_stock_products: int
+
+
+# Structure of one recent activity record
+class RecentActivityResponse(BaseModel):
+    id: int
+    activity_type: str
+    description: str
+    created_at: datetime
