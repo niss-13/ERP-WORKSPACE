@@ -1,4 +1,5 @@
-from fastapi import APIRouter, Depends
+
+from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 from sqlalchemy import func
 
@@ -12,10 +13,13 @@ from app.models.sale import Sale
 from app.models.user import User
 from app.models.stock_history import StockHistory
 
-from app.schemas.dashboard import DashboardSummary, EmployeeDashboardSummary, RecentActivityResponse
+from app.schemas.dashboard import (
+    DashboardSummary,
+    EmployeeDashboardSummary,
+    RecentActivityResponse
+)
 from app.core.dependencies import check_password_change
 
-from fastapi import HTTPException
 
 router = APIRouter(
     prefix="/api/dashboard",
@@ -76,20 +80,29 @@ def get_dashboard_summary(
     total_customers = db.query(func.count(Customer.id)).scalar()
     total_suppliers = db.query(func.count(Supplier.id)).scalar()
     total_purchases = db.query(func.count(Purchase.id)).scalar()
-    total_sales = db.query(func.count(Sale.id)).scalar()
+
+    # Only count actual sales, excluding Draft and Cancelled
+    valid_sales = db.query(Sale).filter(
+        func.lower(Sale.status).notin_(["draft", "cancelled"])
+    )
+
+    total_sales = valid_sales.count()
+
+    # Calculate sales value using the same status filter
+    total_sales_value = db.query(
+        func.coalesce(func.sum(Sale.total_amount), 0)
+    ).filter(
+        func.lower(Sale.status).notin_(["draft", "cancelled"])
+    ).scalar()
 
     # Count low-stock products
     low_stock_products = db.query(func.count(Product.id)).filter(
         Product.stock_quantity <= Product.minimum_stock_level
     ).scalar()
 
-    # Calculate total purchase and sales values
+    # Calculate total purchase value
     total_purchase_value = db.query(
         func.coalesce(func.sum(Purchase.total_amount), 0)
-    ).scalar()
-
-    total_sales_value = db.query(
-        func.coalesce(func.sum(Sale.total_amount), 0)
     ).scalar()
 
     return {
@@ -104,14 +117,17 @@ def get_dashboard_summary(
         "total_sales_value": total_sales_value
     }
 
+
 # Fetch the latest activity across the ERP system
-
-
-@router.get("/activity", response_model=list[RecentActivityResponse])
+@router.get(
+    "/activity",
+    response_model=list[RecentActivityResponse]
+)
 def get_recent_activity(
     db: Session = Depends(get_db),
     current_user: User = Depends(check_password_change)
 ):
+
     # Only Admin and Manager can view recent activity
     if current_user.role not in ["Admin", "Manager"]:
         raise HTTPException(

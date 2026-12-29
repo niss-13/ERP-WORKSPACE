@@ -10,11 +10,11 @@ import {
   Plus,
   Truck,
   ShoppingCart,
-  ChartNoAxesColumnIncreasing,
   FileText,
   ArrowUpRight,
   RefreshCw,
   Activity,
+  PackagePlus,
 } from "lucide-react";
 
 import {
@@ -31,8 +31,9 @@ const metrics = [
   {
     title: "Total sales",
     dataKey: "total_sales" as const,
+    valueKey: "total_sales_value" as const,
     description: "Recorded sales orders",
-    icon: ChartNoAxesColumnIncreasing,
+    icon: ShoppingCart,
     to: "/sales",
     bg: "bg-[#F1DFDA]",
     accent: "text-[#A36F67]",
@@ -41,8 +42,9 @@ const metrics = [
   {
     title: "Total purchases",
     dataKey: "total_purchases" as const,
+    valueKey: "total_purchase_value" as const,
     description: "Recorded purchase orders",
-    icon: ShoppingCart,
+    icon: PackagePlus,
     to: "/purchases",
     bg: "bg-[#F1E7D4]",
     accent: "text-[#987746]",
@@ -74,9 +76,9 @@ const metrics = [
     description: "Registered suppliers",
     icon: Truck,
     to: "/suppliers",
-    bg: "bg-[#F1DFDA]",
-    accent: "text-[#A36F67]",
-    border: "border-[#E4C9C1]",
+    bg: "bg-[#E1E8E9]",
+    accent: "text-[#61777A]",
+    border: "border-[#C9D6D8]",
   },
   {
     title: "Total employees",
@@ -84,12 +86,11 @@ const metrics = [
     description: "People in your organisation",
     icon: Users,
     to: "/employees",
-    bg: "bg-[#E8DCEB]",
-    accent: "text-[#76577D]",
-    border: "border-[#D7C4DB]",
+    bg: "bg-[#F3E3D8]",
+    accent: "text-[#A4775D]",
+    border: "border-[#E5CCBB]",
   },
 ];
-
 
 // Business process flow
 const flow = [
@@ -98,12 +99,12 @@ const flow = [
     icon: Truck,
     note: "Your vendors",
     to: "/suppliers",
-    bg: "bg-[#E8DCEB]",
-    color: "text-[#76577D]",
+    bg: "bg-[#E1E8E9]",
+    color: "text-[#61777A]",
   },
   {
     name: "Purchases",
-    icon: ShoppingCart,
+    icon: PackagePlus,
     note: "Stock coming in",
     to: "/purchases",
     bg: "bg-[#F1E7D4]",
@@ -119,7 +120,7 @@ const flow = [
   },
   {
     name: "Sales",
-    icon: ChartNoAxesColumnIncreasing,
+    icon: ShoppingCart,
     note: "Stock going out",
     to: "/sales",
     bg: "bg-[#F1DFDA]",
@@ -134,6 +135,7 @@ const flow = [
     color: "text-[#6F6487]",
   },
 ];
+
 
 // Dashboard quick actions
 const quickActions = [
@@ -158,7 +160,7 @@ function SectionTitle({
         </h2>
 
         {detail && (
-          <p className="mt-1 text-xs text-[#8B7D89]">
+          <p className="mt-1 text-xs text-[#70636F]">
             {detail}
           </p>
         )}
@@ -179,14 +181,14 @@ function formatRupees(value: number | string | undefined) {
 // Loading placeholder for dashboard cards
 function DashboardSkeleton() {
   return (
-    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
-      {Array.from({ length: 4 }).map((_, index) => (
+    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
+      {Array.from({ length: 6 }).map((_, index) => (
         <div
           key={index}
-          className="animate-pulse border border-[#E9DFDA] bg-white p-5"
+          className="animate-pulse border border-[#E9DFDA] bg-white p-4"
         >
           <div className="h-3 w-28 bg-[#F0EBE8]" />
-          <div className="mt-6 h-8 w-20 bg-[#F0EBE8]" />
+          <div className="mt-5 h-8 w-20 bg-[#F0EBE8]" />
           <div className="mt-3 h-3 w-36 bg-[#F0EBE8]" />
         </div>
       ))}
@@ -218,121 +220,107 @@ function Dashboard() {
     fetchSummary();
   }, []);
 
-  // Current date for the welcome section
-  const now = new Date();
-
-  const weekday = now.toLocaleDateString("en-IN", {
-    weekday: "short",
-  });
-
-  const month = now.toLocaleDateString("en-IN", {
-    month: "long",
-  });
-
-  // Financial figures displayed on the dashboard
-  const totals = [
-    {
-      title: "Total sales value",
-      value: summary?.total_sales_value,
-      note: "Revenue generated from sales",
-      icon: ChartNoAxesColumnIncreasing,
-      bg: "bg-[#F1DFDA]",
-      border: "border-[#E4C9C1]",
-      accent: "text-[#A36F67]",
-    },
-    {
-      title: "Total purchase value",
-      value: summary?.total_purchase_value,
-      note: "Value of recorded purchases",
-      icon: ShoppingCart,
-      bg: "bg-[#E8DCEB]",
-      border: "border-[#D7C4DB]",
-      accent: "text-[#76577D]",
-    },
-  ];
-
   const lowStockCount = Number(summary?.low_stock_products ?? 0);
 
   return (
     <div className="space-y-7">
 
       {/* Welcome section */}
-      <section className="relative overflow-hidden rounded-xl bg-[#514354] px-6 py-6 sm:px-8 sm:py-7">
+      <section className="relative isolate overflow-hidden rounded-xl bg-[#514354] px-6 py-5 sm:px-7 sm:py-6">
 
-        <div className="flex items-center justify-between gap-5">
+        {/* Decorative background circles */}
+        <div className="pointer-events-none absolute -right-12 -top-28 h-64 w-64 rounded-full border border-[#C7A6C9]/20" />
+        <div className="pointer-events-none absolute -right-2 -top-16 h-48 w-48 rounded-full border border-[#E8C5B9]/20" />
+        <div className="pointer-events-none absolute right-20 -bottom-28 h-52 w-52 rounded-full bg-[#C7A6C9]/10 blur-2xl" />
 
-          <div className="min-w-0">
-            <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#D9C3DB]">
-              Your workspace
-            </p>
+        {/* Right-side abstract business illustration */}
+        <div className="pointer-events-none absolute right-8 top-1/2 hidden -translate-y-1/2 sm:block">
+          <div className="relative flex h-32 w-52 items-end justify-center gap-3">
 
-            <h1 className="mt-2 font-serif text-3xl leading-tight text-white sm:text-4xl">
-              Welcome back.
-              <span className="block font-normal italic text-[#E8C5B9]">
-                Your business, at a glance.
-              </span>
-            </h1>
+            {/* Decorative chart bars */}
+            <div className="h-10 w-5 bg-[#C7A6C9]/30" />
+            <div className="h-16 w-5 bg-[#E8C5B9]/40" />
+            <div className="h-24 w-5 bg-[#C7A6C9]/50" />
+            <div className="h-20 w-5 bg-[#E8C5B9]/30" />
 
-            <p className="mt-3 max-w-lg text-xs leading-6 text-[#E1D8E3] sm:text-sm">
-              Keep an eye on your people, inventory and business performance.
-            </p>
-          </div>
+            {/* Floating circle */}
+            <div className="absolute right-1 top-0 h-9 w-9 rounded-full border border-[#E8C5B9]/50" />
+            <div className="absolute right-4 top-3 h-3 w-3 rounded-full bg-[#E8C5B9]/60" />
 
-          {/* Date tile */}
-          <div className="hidden w-24 shrink-0 flex-col items-center justify-center border border-white/20 bg-white/10 py-4 sm:flex">
-            <p className="font-serif text-sm italic text-[#E8C5B9]">
-              {weekday}
-            </p>
-
-            <p className="mt-1 text-4xl font-semibold leading-tight text-white">
-              {now.getDate()}
-            </p>
-
-            <p className="mt-1 text-xs text-[#E1D8E3]">
-              {month}
-            </p>
+            {/* Botanical line art */}
+            <svg
+              className="absolute -right-5 -top-5 h-32 w-24 text-[#D9C3DB]/50"
+              viewBox="0 0 100 130"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.2"
+            >
+              <path d="M20 125 C35 95 50 65 78 10" />
+              <path d="M37 91 C12 88 10 68 12 59 C29 60 40 72 37 91Z" />
+              <path d="M50 65 C72 67 83 51 85 39 C68 37 53 48 50 65Z" />
+              <path d="M62 39 C43 35 39 19 42 10 C57 13 66 25 62 39Z" />
+            </svg>
           </div>
         </div>
-</section>
 
+        {/* Welcome content */}
+        <div className="relative z-10 min-w-0">
+          <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#D9C3DB]">
+            Your workspace
+          </p>
 
-{/* Quick access */}
-<section>
-  <div className="mb-3 flex items-center justify-between">
-    <h2 className="font-serif text-xl italic text-[#514354]">
-      Quick access
-    </h2>
-    <span className="text-[10px] uppercase tracking-wider text-[#968A94]">
-      Shortcuts
-    </span>
-  </div>
+          <div className="mt-2 h-0.5 w-9 bg-[#E8C5B9]" />
 
-  <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-    {quickActions.map((action) => (
-      <Link
-        key={action.label}
-        to={action.to}
-        className="group flex items-center justify-between border border-[#E9DFDA] bg-white px-4 py-3 transition-colors hover:border-[#C7A6C9] hover:bg-[#FBF8FA]"
-      >
-        <span className="flex items-center gap-3">
-          <span className="flex h-8 w-8 items-center justify-center bg-[#E8DCEB] text-[#76577D]">
-            <Plus size={15} />
+          <h1 className="mt-2 font-serif text-2xl leading-tight text-white sm:text-3xl">
+            Welcome back.
+            <span className="block font-normal italic text-[#E8C5B9]">
+              Your business, at a glance.
+            </span>
+          </h1>
+
+          <p className="mt-2 max-w-lg text-xs leading-5 text-[#E1D8E3] sm:text-sm">
+            Keep an eye on your people, inventory and business performance.
+          </p>
+        </div>
+      </section>
+
+      {/* Quick access */}
+      <section>
+        <div className="mb-3 flex items-center justify-between">
+          <h2 className="font-serif text-xl italic text-[#514354]">
+            Quick access
+          </h2>
+
+          <span className="text-[10px] uppercase tracking-wider text-[#968A94]">
+            Shortcuts
           </span>
+        </div>
 
-          <span className="text-xs font-semibold text-[#514354]">
-            {action.label}
-          </span>
-        </span>
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+          {quickActions.map((action) => (
+            <Link
+              key={action.label}
+              to={action.to}
+              className="group flex items-center justify-between border border-[#E9DFDA] bg-white px-4 py-3 transition-colors hover:border-[#C7A6C9] hover:bg-[#FBF8FA]"
+            >
+              <span className="flex items-center gap-3">
+                <span className="flex h-8 w-8 items-center justify-center bg-[#E8DCEB] text-[#76577D]">
+                  <Plus size={15} />
+                </span>
 
-        <ArrowUpRight
-          size={15}
-          className="text-[#9A789F] transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
-        />
-      </Link>
-    ))}
-  </div>
-</section>
+                <span className="text-xs font-semibold text-[#514354]">
+                  {action.label}
+                </span>
+              </span>
 
+              <ArrowUpRight
+                size={15}
+                className="text-[#9A789F] transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+              />
+            </Link>
+          ))}
+        </div>
+      </section>
 
       {/* Operational overview */}
       <section>
@@ -349,6 +337,7 @@ function Dashboard() {
               <p className="text-sm font-semibold text-[#514354]">
                 Dashboard information unavailable
               </p>
+
               <p className="mt-1 text-xs text-[#8B6B67]">
                 We couldn't retrieve the latest figures.
               </p>
@@ -366,47 +355,58 @@ function Dashboard() {
             </button>
           </div>
         ) : (
-          
-<div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
-  {metrics.map((metric) => {
-    const Icon = metric.icon;
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
+            {metrics.map((metric) => {
+              const Icon = metric.icon;
+              const orderValue = metric.valueKey
+                ? summary?.[metric.valueKey]
+                : undefined;
 
-    return (
-      <Link
-        key={metric.title}
-        to={metric.to}
-        className={`${metric.bg} group relative min-w-0 border ${metric.border} p-4 transition-colors duration-200 hover:brightness-[0.98] focus-visible:outline-2 focus-visible:outline-[#514354]`}
-      >
-        <div className="flex items-center justify-between gap-2">
-          <p className="text-xs font-semibold text-[#514354]">
-            {metric.title}
-          </p>
+              return (
+                <Link
+                  key={metric.title}
+                  to={metric.to}
+                  className={`${metric.bg} group relative min-w-0 cursor-pointer border ${metric.border} p-3.5 transition-colors duration-200 hover:brightness-[0.98] focus-visible:outline-2 focus-visible:outline-[#514354]`}
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <p className="text-xs font-semibold text-[#514354]">
+                      {metric.title}
+                    </p>
 
-          <Icon
-            size={16}
-            strokeWidth={1.7}
-            className={`${metric.accent} shrink-0`}
-          />
-        </div>
+                    <Icon
+                      size={16}
+                      strokeWidth={1.7}
+                      className={`${metric.accent} shrink-0`}
+                    />
+                  </div>
 
-        <div className="mt-5 flex items-end justify-between">
-          <p className="text-3xl font-semibold tracking-tight text-[#382B3C] tabular-nums">
-            {summary ? summary[metric.dataKey] : "—"}
-          </p>
+                  <div className="mt-3 flex items-end justify-between">
+                    <p className="text-3xl font-semibold tracking-tight text-[#382B3C] tabular-nums">
+                      {summary ? summary[metric.dataKey] : "—"}
+                    </p>
 
-          <ArrowUpRight
-            size={15}
-            className={`${metric.accent} mb-1 opacity-0 transition-opacity group-hover:opacity-100`}
-          />
-        </div>
+                    <ArrowUpRight
+                      size={15}
+                      className={`${metric.accent} mb-1 opacity-50 transition-opacity group-hover:opacity-100`}
+                    />
+                  </div>
 
-        <p className="mt-2 font-serif text-sm italic text-[#766A76]">
-          {metric.description}
-        </p>
-      </Link>
-    );
-  })}
-        </div>
+                  {metric.valueKey ? (
+                    <p className="mt-2 text-xs font-medium text-[#514354]">
+                      Order value:{" "}
+                      <span className="font-semibold tabular-nums">
+                        {formatRupees(orderValue)}
+                      </span>
+                    </p>
+                  ) : (
+                    <p className="mt-2 font-serif text-sm italic text-[#766A76]">
+                      {metric.description}
+                    </p>
+                  )}
+                </Link>
+              );
+            })}
+          </div>
         )}
       </section>
 
@@ -441,13 +441,18 @@ function Dashboard() {
             </div>
 
             <div className="shrink-0 text-right">
-              <p className="text-2xl font-semibold tabular-nums text-[#765B32]">
-                {summary ? lowStockCount : "—"}
-              </p>
-              <p className="text-[10px] text-[#86745B]">
-                {lowStockCount === 1 ? "product" : "products"}
-              </p>
-            </div>
+            <p className="text-1xl font-semibold tabular-nums text-[#765B32]">
+             {summary
+               ? lowStockCount === 0
+                ? "All stocked"
+                : lowStockCount
+                : "—"}
+                </p>
+
+            <p className="text-[10px] text-[#86745B]">
+               {lowStockCount === 1 ? "product" : "products"}
+             </p>
+             </div>
           </Link>
 
           {/* Business activity summary */}
@@ -479,88 +484,72 @@ function Dashboard() {
         </div>
       </section>
 
-      {/* Financial overview */}
-      <section>
-        <SectionTitle
-          title="Financial overview"
-          detail="Recorded sales and purchase values."
-        />
+      {/* Business process flow and quote */}
+<section className="grid grid-cols-1 gap-4 xl:grid-cols-[2fr_1fr]">
 
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-          {totals.map(
-            ({ title, value, note, icon: Icon, bg, border, accent }) => (
-              <div
-                key={title}
-                className={`${bg} border ${border} px-5 py-5`}
+  {/* Business process flow */}
+  <div>
+    <SectionTitle
+      title="How your business flows"
+      detail="Move between the main stages of your business operations."
+    />
+
+    <div className="border border-[#E9DFDA] bg-white px-5 py-5 sm:px-6">
+      <ol className="grid grid-cols-2 gap-x-5 gap-y-6 sm:grid-cols-5">
+        {flow.map(
+          ({ name, icon: StepIcon, note, to, bg, color }, index) => (
+            <li key={name}>
+              <Link
+                to={to}
+                className="group block focus-visible:outline-2 focus-visible:outline-[#514354]"
               >
-                <div className="flex items-center justify-between gap-2">
-                  <p className="text-xs font-semibold text-[#514354]">
-                    {title}
-                  </p>
+                <div className="mb-3 flex items-center gap-2">
+                  <span
+                    className={`flex h-10 w-10 shrink-0 items-center justify-center ${bg} ${color} transition-transform group-hover:scale-105`}
+                  >
+                    <StepIcon size={17} strokeWidth={1.7} />
+                  </span>
 
-                  <Icon
-                    size={17}
-                    strokeWidth={1.7}
-                    className={accent}
-                  />
+                  {index < flow.length - 1 && (
+                    <span className="hidden h-px flex-1 bg-[#DCCED9] sm:block" />
+                  )}
                 </div>
 
-                <p className="mt-5 text-3xl font-semibold tracking-tight text-[#382B3C] tabular-nums">
-                  {formatRupees(value)}
+                <p className="text-xs font-semibold text-[#514354]">
+                  {name}
                 </p>
 
-                <p className={`mt-2 font-serif text-sm italic ${accent}`}>
+                <p className="mt-1 font-serif text-sm italic text-[#70636F]">
                   {note}
                 </p>
-              </div>
-            )
-          )}
-        </div>
-      </section>
+              </Link>
+            </li>
+          )
+        )}
+      </ol>
+    </div>
+  </div>
 
-      {/* Business process flow */}
-      <section>
-        <SectionTitle
-          title="How your business flows"
-          detail="Move between the main stages of your business operations."
-        />
+  {/* Inspirational quote */}
+  <div className="flex flex-col justify-center border border-[#E3D3B6] bg-[#F1E7D4] px-6 py-6 sm:px-7">
+    <p className="mb-4 text-[10px] font-semibold uppercase tracking-[0.18em] text-[#987746]">
+      A little inspiration
+    </p>
 
-        <div className="border border-[#E9DFDA] bg-white px-5 py-5 sm:px-6">
-          <ol className="grid grid-cols-2 gap-x-5 gap-y-6 sm:grid-cols-5">
-            {flow.map(
-              ({ name, icon: StepIcon, note, to, bg, color }, index) => (
-                <li key={name}>
-                  <Link
-                    to={to}
-                    className="group block focus-visible:outline-2 focus-visible:outline-[#514354]"
-                  >
-                    <div className="mb-3 flex items-center gap-2">
-                      <span
-                        className={`flex h-10 w-10 shrink-0 items-center justify-center ${bg} ${color} transition-transform group-hover:scale-105`}
-                      >
-                        <StepIcon size={17} strokeWidth={1.7} />
-                      </span>
+    <h3 className="font-serif text-xl leading-relaxed italic text-[#514354]">
+      "Great things are done by a series of small things brought together."
+    </h3>
 
-                      {index < flow.length - 1 && (
-                        <span className="hidden h-px flex-1 bg-[#DCCED9] sm:block" />
-                      )}
-                    </div>
+    <div className="mt-5 h-px w-10 bg-[#C5AD87]" />
 
-                    <p className="text-xs font-semibold text-[#514354]">
-                      {name}
-                    </p>
+    <p className="mt-3 text-[10px] font-semibold uppercase tracking-wider text-[#987746]">
+      Vincent van Gogh
+    </p>
+  </div>
 
-                    <p className="mt-1 font-serif text-sm italic text-[#8B7D89]">
-                      {note}
-                    </p>
-                  </Link>
-                </li>
-              )
-            )}
-          </ol>
-        </div>
-      </section>
+</section>
 
+      
       {/* Sales chart and recent activity */}
       <section>
         <SectionTitle
@@ -568,16 +557,17 @@ function Dashboard() {
           detail="A closer look at your business transactions."
         />
 
-        <div className="grid grid-cols-1 items-stretch gap-4 xl:grid-cols-[3fr_2fr]">
-          <div className="min-w-0 border border-[#E9DFDA] bg-white p-3 sm:p-4">
+        <div className="grid grid-cols-1 items-start gap-4 xl:grid-cols-[3fr_2fr]">
+          <div className="min-w-0">
             <SalesChart />
           </div>
 
-          <div className="min-w-0 border border-[#E9DFDA] bg-white p-3 sm:p-4">
+          <div className="min-w-0">
             <RecentActivity />
           </div>
         </div>
       </section>
+
 
       {/* Footer */}
       <footer className="flex flex-wrap items-center justify-between gap-2 border-t border-[#E9DFDA] pt-4 pb-2">

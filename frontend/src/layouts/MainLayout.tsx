@@ -9,22 +9,24 @@ function MainLayout() {
   const { user } = useAuth();
 
   return (
-    <div className="flex min-h-screen bg-[#F8F5F2]">
+    <div className="flex h-screen overflow-hidden bg-[#F8F5F2]">
 
       {/* Permanent sidebar navigation */}
       <Sidebar />
 
       {/* Main application area */}
-      <div className="flex-1 min-w-0 flex flex-col">
+      <div className="flex-1 min-w-0 flex flex-col overflow-hidden">
 
-        {/* Header displays the logged-in user's details */}
-        <Header
-          name={user?.username || "User"}
-          role={user?.role || "Employee"}
-        />
+        {/* Header stays visible while the page content scrolls */}
+        <div className="shrink-0 z-50">
+          <Header
+            name={user?.username || "User"}
+            role={user?.role || "Employee"}
+          />
+        </div>
 
-        {/* Displays the selected page */}
-        <main className="flex-1 min-w-0 p-6 sm:p-8">
+        {/* Only the page content scrolls */}
+        <main className="flex-1 min-h-0 min-w-0 overflow-y-auto p-6 sm:p-8">
           <Outlet />
         </main>
 

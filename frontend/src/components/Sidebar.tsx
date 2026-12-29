@@ -76,10 +76,12 @@ function Sidebar() {
 
   return (
     <aside
-      className={`${
-        collapsed ? "w-20 px-3" : "w-64 px-4"
-      } shrink-0 sticky top-0 h-screen overflow-y-auto flex flex-col bg-[#453A4B] text-white py-5 transition-[width] duration-200`}
-    >
+      
+     className={`${
+    collapsed ? "w-20 px-3" : "w-64 px-4"
+  } box-border min-w-0 shrink-0 sticky top-0 h-screen overflow-hidden flex flex-col bg-[#453A4B] text-white py-5 transition-[width] duration-200`}
+>
+    
       {/* Application branding */}
       <div className={`flex items-center gap-3 mb-4 ${collapsed ? "justify-center" : "px-2"}`}>
         <div className="w-10 h-10 shrink-0 rounded-xl bg-[#DFDAE1] text-[#453A4B] flex items-center justify-center">
@@ -108,7 +110,7 @@ function Sidebar() {
       </button>
 
       {/* Navigation links */}
-      <nav className="space-y-5">
+      <nav className="sidebar-nav-scroll flex-1 min-h-0 min-w-0 overflow-y-auto overflow-x-hidden space-y-5">
         {navigation.map(({ group, items }) => (
           <div key={group}>
             {collapsed ? (
@@ -146,7 +148,7 @@ function Sidebar() {
       </nav>
 
       {/* Logout stays at the bottom of the sidebar */}
-      <div className="mt-auto pt-5 border-t border-white/15">
+      <div className="shrink-0 mt-auto pt-5 border-t border-white/15">
         <button
           type="button"
           onClick={handleLogout}

@@ -232,45 +232,49 @@ export default function Departments() {
         </div>
       )}
 
-      {/* Overview cards */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-        <div className="flex items-center justify-between rounded-xl border border-[#E8DCEB] bg-[#F2EBF3] p-5">
-          <div>
-            <p className="text-sm text-[#76577D]">
-              Total departments
-            </p>
+      {/* Department overview cards */}
+<section className="grid grid-cols-1 gap-3 sm:grid-cols-2">
 
-            <p className="mt-2 text-3xl font-semibold text-[#514354]">
-              {departments.length}
-            </p>
+  {/* Total Departments */}
+  <div className="flex items-center justify-between border border-[#D7C4DB] bg-[#E8DCEB] p-4">
+    <div>
+      <p className="text-xs font-medium text-[#76577D]">
+        Total departments
+      </p>
 
-            <p className="mt-1 text-xs text-[#887D88]">
-              Departments in your organization
-            </p>
-          </div>
+      <p className="mt-2 text-3xl font-semibold tabular-nums text-[#514354]">
+        {departments.length}
+      </p>
 
-          <Building2 size={19} className="text-[#76577D]" />
-        </div>
+      <p className="mt-1 font-serif text-sm italic text-[#806D82]">
+        Departments in your organization
+      </p>
+    </div>
 
-        <div className="flex items-center justify-between rounded-xl border border-[#DFE9DE] bg-[#EDF3EC] p-5">
-          <div>
-            <p className="text-sm text-[#57745A]">
-              Documented departments
-            </p>
+    <Building2 size={19} strokeWidth={1.7} className="text-[#76577D]" />
+  </div>
 
-            <p className="mt-2 text-3xl font-semibold text-[#514354]">
-              {documentedCount}
-            </p>
+  {/* Documented Departments */}
+  <div className="flex items-center justify-between border border-[#C7D8C5] bg-[#DFE9DE] p-4">
+    <div>
+      <p className="text-xs font-medium text-[#57745A]">
+        Documented departments
+      </p>
 
-            <p className="mt-1 text-xs text-[#887D88]">
-              Departments with descriptions
-            </p>
-          </div>
+      <p className="mt-2 text-3xl font-semibold tabular-nums text-[#514354]">
+        {documentedCount}
+      </p>
 
-          <FileText size={19} className="text-[#57745A]" />
-        </div>
-      </div>
+      <p className="mt-1 font-serif text-sm italic text-[#6E856E]">
+        Departments with descriptions
+      </p>
+    </div>
 
+    <FileText size={19} strokeWidth={1.7} className="text-[#57745A]" />
+  </div>
+
+</section> 
+      
       {/* Department directory */}
       <section className="overflow-hidden rounded-xl border border-[#E9E1E6] bg-white">
         <div className="flex flex-col justify-between gap-4 border-b border-[#EEE8ED] p-5 sm:flex-row sm:items-center">
