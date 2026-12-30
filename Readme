@@ -83,3 +83,97 @@ The application provides separate access for Admin, Manager, and Employee roles,
 
 ### Backend
 - Python
+- FastAPI
+- SQLAlchemy
+- Pydantic
+- Uvicorn
+- JWT Authentication
+
+### Database
+- PostgreSQL
+- Alembic (Database Migrations)
+
+### Testing
+- Pytest
+- FastAPI TestClient
+- SQLite (Isolated test database)
+
+### Deployment
+- Vercel – Frontend hosting
+- Render – Backend hosting and PostgreSQL database
+- GitHub – Source code management
+
+## Project Structure
+
+```text
+ERP-Workspace/
+│
+├── backend/
+│   ├── app/
+│   │   ├── core/
+│   │   ├── database/
+│   │   ├── models/
+│   │   ├── routes/
+│   │   ├── schemas/
+│   │   └── services/
+│   │
+│   ├── tests/
+│   ├── alembic/
+│   ├── requirements.txt
+│   └── ...
+│
+├── frontend/
+│   ├── src/
+│   │   ├── components/
+│   │   ├── layouts/
+│   │   ├── pages/
+│   │   └── services/
+│   │
+│   ├── public/
+│   ├── package.json
+│   └── ...
+│
+└── README.md
+```
+
+## Automated Testing
+
+Backend tests are written using Pytest.
+
+Run the test suite from the backend directory:
+
+```bash
+pytest -v
+```
+
+Tests use a separate SQLite database to avoid modifying the development PostgreSQL database.
+
+## Deployment Architecture
+
+- Frontend: Vercel
+- Backend API: Render
+- Database: Render PostgreSQL
+
+The frontend communicates with the backend through its deployed API URL.
+
+## Security
+
+- Password hashing.
+- JWT-based authentication.
+- Role-based authorization.
+- Protected API endpoints.
+- Environment variables for sensitive configuration.
+- Separate testing database.
+
+Never commit `.env` files, database passwords, JWT secrets, or other credentials to GitHub.
+
+## Future Improvements
+
+- Additional reporting and analytics.
+- Enhanced inventory tracking.
+- Further automated testing.
+- UI and performance improvements.
+
+## Author
+
+Developed as a full-stack ERP management system project.
