@@ -17,6 +17,14 @@ export interface Employee {
   department_id: number | null;
 }
 
+// Fields an employee can update from their own dashboard
+export interface EmployeeSelfUpdate {
+  first_name?: string;
+  last_name?: string;
+  email?: string | null;
+  phone?: string | null;
+}
+
 // Fetch all employees
 export const getEmployees = async (): Promise<Employee[]> => {
   const response = await api.get("/api/employees/");
@@ -29,7 +37,7 @@ export const createEmployee = async (employeeData: object) => {
   return response.data;
 };
 
-// Update employee information
+// Update employee information (Admin / Manager)
 export const updateEmployee = async (
   employeeId: number,
   employeeData: object
@@ -53,6 +61,33 @@ export const updateEmployeeStatus = async (
     {
       params: { employment_status: status },
     }
+  );
+
+  return response.data;
+};
+
+// Employee profile with department information
+export interface EmployeeProfile extends Employee {
+  department: {
+    id: number;
+    name: string;
+    description: string | null;
+  } | null;
+}
+
+// Fetch the profile of the currently logged-in employee
+export const getMyEmployeeProfile = async (): Promise<EmployeeProfile> => {
+  const response = await api.get("/api/employees/me");
+  return response.data;
+};
+
+// Update the profile of the currently logged-in employee
+export const updateMyEmployeeProfile = async (
+  employeeData: EmployeeSelfUpdate
+): Promise<EmployeeProfile> => {
+  const response = await api.patch(
+    "/api/employees/me",
+    employeeData
   );
 
   return response.data;

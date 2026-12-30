@@ -25,7 +25,9 @@ import { useAuth } from "../context/AuthContext";
 const navigation = [
   {
     group: "Overview",
-    items: [{ name: "Dashboard", path: "/dashboard", icon: LayoutDashboard }],
+    items: [
+      { name: "Dashboard", path: "/dashboard", icon: LayoutDashboard },
+    ],
   },
   {
     group: "People",
@@ -47,7 +49,11 @@ const navigation = [
     group: "Transactions",
     items: [
       { name: "Purchases", path: "/purchases", icon: ShoppingCart },
-      { name: "Sales", path: "/sales", icon: ChartNoAxesColumnIncreasing },
+      {
+        name: "Sales",
+        path: "/sales",
+        icon: ChartNoAxesColumnIncreasing,
+      },
       { name: "Invoices", path: "/invoices", icon: FileText },
     ],
   },
@@ -55,7 +61,24 @@ const navigation = [
 
 function Sidebar() {
   const navigate = useNavigate();
-  const { logout } = useAuth();
+
+  // Get the logged-in user's role and logout function
+  const { user, logout } = useAuth();
+
+  // Employees can only access Dashboard and Products from the sidebar
+  const filteredNavigation =
+    user?.role === "Employee"
+      ? navigation
+          .map((section) => ({
+            ...section,
+            items: section.items.filter(
+              (item) =>
+                item.path === "/dashboard" ||
+                item.path === "/products"
+            ),
+          }))
+          .filter((section) => section.items.length > 0)
+      : navigation;
 
   // Remembers the sidebar's collapsed state
   const [collapsed, setCollapsed] = useState(
@@ -76,14 +99,16 @@ function Sidebar() {
 
   return (
     <aside
-      
-     className={`${
-    collapsed ? "w-20 px-3" : "w-64 px-4"
-  } box-border min-w-0 shrink-0 sticky top-0 h-screen overflow-hidden flex flex-col bg-[#453A4B] text-white py-5 transition-[width] duration-200`}
->
-    
+      className={`${
+        collapsed ? "w-20 px-3" : "w-64 px-4"
+      } box-border min-w-0 shrink-0 sticky top-0 h-screen overflow-hidden flex flex-col bg-[#453A4B] text-white py-5 transition-[width] duration-200`}
+    >
       {/* Application branding */}
-      <div className={`flex items-center gap-3 mb-4 ${collapsed ? "justify-center" : "px-2"}`}>
+      <div
+        className={`flex items-center gap-3 mb-4 ${
+          collapsed ? "justify-center" : "px-2"
+        }`}
+      >
         <div className="w-10 h-10 shrink-0 rounded-xl bg-[#DFDAE1] text-[#453A4B] flex items-center justify-center">
           <Blocks size={20} strokeWidth={1.8} />
         </div>
@@ -105,13 +130,17 @@ function Sidebar() {
           collapsed ? "justify-center" : ""
         }`}
       >
-        {collapsed ? <PanelLeftOpen size={18} /> : <PanelLeftClose size={18} />}
+        {collapsed ? (
+          <PanelLeftOpen size={18} />
+        ) : (
+          <PanelLeftClose size={18} />
+        )}
         {!collapsed && <span>Collapse</span>}
       </button>
 
-      {/* Navigation links */}
+      {/* Navigation links based on user role */}
       <nav className="sidebar-nav-scroll flex-1 min-h-0 min-w-0 overflow-y-auto overflow-x-hidden space-y-5">
-        {navigation.map(({ group, items }) => (
+        {filteredNavigation.map(({ group, items }) => (
           <div key={group}>
             {collapsed ? (
               <div className="border-t border-white/15 mx-2 mb-3" />

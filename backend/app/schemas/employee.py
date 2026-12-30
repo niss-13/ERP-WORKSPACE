@@ -47,6 +47,15 @@ class EmployeeUpdate(BaseModel):
     employment_status: str | None = None
     department_id: int | None = None
 
+# Fields an employee is allowed to update from their own dashboard.
+
+
+class EmployeeSelfUpdate(BaseModel):
+    first_name: str | None = None
+    last_name: str | None = None
+    email: EmailStr | None = None
+    phone: str | None = None
+
 
 class EmployeeDepartmentResponse(EmployeeResponse):
     department: DepartmentResponse | None = None

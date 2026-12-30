@@ -1,15 +1,22 @@
+
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 
 from app.database.session import get_db
 from app.models.product import Product
 from app.models.category import Category
-from app.schemas.product import ProductCreate, ProductResponse, ProductUpdate, StockAdjustment
 from app.core.dependencies import get_authorized_admin, check_password_change
 from app.models.stock_history import StockHistory
 from app.schemas.stock_history import StockHistoryResponse
-
 from app.models.user import User
+
+from app.schemas.product import (
+    ProductCreate,
+    ProductResponse,
+    EmployeeProductResponse,
+    ProductUpdate,
+    StockAdjustment
+)
 
 router = APIRouter(
     prefix="/api/products",
@@ -17,8 +24,19 @@ router = APIRouter(
 )
 
 
+# Allow only Admins and Managers to manage products
 def get_admin_or_manager(current_user: User = Depends(check_password_change)):
     if current_user.role not in ["Admin", "Manager"]:
+        raise HTTPException(status_code=403, detail="Access denied")
+
+    return current_user
+
+
+# Allow Employees to view products without giving them management access
+def get_authorized_product_viewer(
+    current_user: User = Depends(check_password_change)
+):
+    if current_user.role not in ["Admin", "Manager", "Employee"]:
         raise HTTPException(status_code=403, detail="Access denied")
 
     return current_user
@@ -71,13 +89,22 @@ def create_product(
 
 
 # Get all products or one product by ID
-@router.get("/", response_model=list[ProductResponse] | ProductResponse)
+# Get all products or one product by ID
+@router.get(
+    "/",
+    response_model=(
+        list[ProductResponse]
+        | list[EmployeeProductResponse]
+        | ProductResponse
+        | EmployeeProductResponse
+    )
+)
 def get_products(
     product_id: int | None = None,
     db: Session = Depends(get_db),
-    current_user: User = Depends(get_admin_or_manager)
+    current_user: User = Depends(get_authorized_product_viewer)
 ):
-    # Return one product if an ID is provided
+    # Fetch one product if an ID is provided
     if product_id is not None:
         product = db.query(Product).filter(
             Product.id == product_id
@@ -89,10 +116,23 @@ def get_products(
                 detail="Product not found"
             )
 
+        # Return limited information to Employees
+        if current_user.role == "Employee":
+            return EmployeeProductResponse.model_validate(product)
+
         return product
 
-    # Return all products if no ID is provided
-    return db.query(Product).all()
+    # Fetch all products
+    products = db.query(Product).all()
+
+    # Return limited information to Employees
+    if current_user.role == "Employee":
+        return [
+            EmployeeProductResponse.model_validate(product)
+            for product in products
+        ]
+
+    return products
 
 
 @router.patch("/{product_id}", response_model=ProductResponse)
@@ -102,7 +142,6 @@ def update_product(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_admin_or_manager)
 ):
-
     product = db.query(Product).filter(
         Product.id == product_id
     ).first()
@@ -114,10 +153,12 @@ def update_product(
 
     if not update_data:
         raise HTTPException(
-            status_code=400, detail="No Fieldsprovided for update")
+            status_code=400,
+            detail="No Fields provided for update"
+        )
 
-    for Field, value in update_data.items():
-        setattr(product, Field, value)
+    for field, value in update_data.items():
+        setattr(product, field, value)
 
     db.commit()
     db.refresh(product)
@@ -131,7 +172,6 @@ def delete_product(
     db: Session = Depends(get_db),
     current_admin: User = Depends(get_authorized_admin)
 ):
-
     product = db.query(Product).filter(
         Product.id == product_id
     ).first()
@@ -167,11 +207,11 @@ def adjust_stock(
             status_code=400,
             detail="Action must be add or reduce"
         )
+
     previous_quantity = product.stock_quantity
 
     if stock_data.action == "add":
         product.stock_quantity += stock_data.quantity
-
     else:
         if product.stock_quantity < stock_data.quantity:
             raise HTTPException(
@@ -203,7 +243,6 @@ def get_low_stock_products(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_admin_or_manager)
 ):
-
     products = db.query(Product).filter(
         Product.stock_quantity <= Product.minimum_stock_level
     ).all()

@@ -1,3 +1,4 @@
+
 from pydantic import BaseModel, Field
 from decimal import Decimal
 
@@ -13,6 +14,7 @@ class ProductCreate(BaseModel):
     category_id: int
 
 
+# Complete product information for Admins and Managers
 class ProductResponse(BaseModel):
     id: int
     sku: str
@@ -22,6 +24,19 @@ class ProductResponse(BaseModel):
     selling_price: Decimal
     stock_quantity: int
     minimum_stock_level: int
+    category_id: int
+
+    model_config = {"from_attributes": True}
+
+
+# Limited product information for Employees
+class EmployeeProductResponse(BaseModel):
+    id: int
+    sku: str
+    name: str
+    description: str | None
+    selling_price: Decimal
+    stock_quantity: int
     category_id: int
 
     model_config = {"from_attributes": True}

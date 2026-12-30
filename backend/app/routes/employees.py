@@ -1,14 +1,26 @@
-from fastapi import APIRouter
 
-from fastapi import Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 
 from app.database.session import get_db
 from app.models.employee import Employee
 from app.models.user import User
-from app.schemas.employee import EmployeeCreate, EmployeeResponse, EmployeeUpdate, EmployeeDepartmentResponse
-from app.core.dependencies import get_authorized_admin, check_password_change, get_authorized_employee
 from app.models.department import Department
+
+from app.core.dependencies import (
+    get_authorized_admin,
+    check_password_change,
+    get_authorized_employee,
+)
+
+from app.schemas.employee import (
+    EmployeeCreate,
+    EmployeeResponse,
+    EmployeeUpdate,
+    EmployeeDepartmentResponse,
+    EmployeeSelfUpdate,
+)
+
 
 router = APIRouter(
     prefix="/api/employees",
@@ -16,13 +28,100 @@ router = APIRouter(
 )
 
 
+# --------------------------------------------------
+# Helper: Admin and Manager authorization
+# --------------------------------------------------
+
+def get_admin_or_manager(
+    current_user: User = Depends(check_password_change)
+):
+    if current_user.role not in ["Admin", "Manager"]:
+        raise HTTPException(
+            status_code=403,
+            detail="Access denied"
+        )
+
+    return current_user
+
+
+# --------------------------------------------------
+# Employee: View own profile
+# IMPORTANT: Keep /me routes before /{employee_id}
+# --------------------------------------------------
+
+@router.get("/me", response_model=EmployeeDepartmentResponse)
+def get_my_employee_profile(
+    current_user: User = Depends(get_authorized_employee),
+    db: Session = Depends(get_db)
+):
+    employee = db.query(Employee).filter(
+        Employee.user_id == current_user.id
+    ).first()
+
+    if employee is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Employee profile not found"
+        )
+
+    return employee
+
+
+# --------------------------------------------------
+# Employee: Update own profile
+# --------------------------------------------------
+
+@router.patch("/me", response_model=EmployeeDepartmentResponse)
+def update_my_employee_profile(
+    employee_data: EmployeeSelfUpdate,
+    current_user: User = Depends(get_authorized_employee),
+    db: Session = Depends(get_db)
+):
+    employee = db.query(Employee).filter(
+        Employee.user_id == current_user.id
+    ).first()
+
+    if employee is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Employee profile not found"
+        )
+
+    update_data = employee_data.model_dump(exclude_unset=True)
+
+    # Check whether another employee already uses this email.
+    if "email" in update_data and update_data["email"] is not None:
+        existing_email = db.query(Employee).filter(
+            Employee.email == update_data["email"],
+            Employee.id != employee.id
+        ).first()
+
+        if existing_email:
+            raise HTTPException(
+                status_code=400,
+                detail="This email is already used by another employee"
+            )
+
+    # Update only the permitted profile fields.
+    for field, value in update_data.items():
+        setattr(employee, field, value)
+
+    db.commit()
+    db.refresh(employee)
+
+    return employee
+
+
+# --------------------------------------------------
+# Admin: Create employee
+# --------------------------------------------------
+
 @router.post("/", response_model=EmployeeResponse)
 def create_employee(
     employee_data: EmployeeCreate,
     db: Session = Depends(get_db),
     current_admin: User = Depends(get_authorized_admin)
 ):
-    # 1. Check employee code
     existing_employee = db.query(Employee).filter(
         Employee.employee_code == employee_data.employee_code
     ).first()
@@ -33,7 +132,6 @@ def create_employee(
             detail="Employee code already exists"
         )
 
-    # 2. Check employee email
     if employee_data.email is not None:
         existing_email = db.query(Employee).filter(
             Employee.email == employee_data.email
@@ -45,7 +143,6 @@ def create_employee(
                 detail="Employee email already exists"
             )
 
-    # 3. Validate existing User account
     existing_user = db.query(User).filter(
         User.id == employee_data.user_id
     ).first()
@@ -68,7 +165,6 @@ def create_employee(
             detail="User is already linked to an employee"
         )
 
-    # 4. Validate department
     if employee_data.department_id is not None:
         department = db.query(Department).filter(
             Department.id == employee_data.department_id
@@ -80,7 +176,6 @@ def create_employee(
                 detail="Department not found"
             )
 
-    # 5. Create linked employee record
     new_employee = Employee(
         employee_code=employee_data.employee_code,
         first_name=employee_data.first_name,
@@ -102,14 +197,9 @@ def create_employee(
     return new_employee
 
 
-def get_admin_or_manager(
-    current_user: User = Depends(check_password_change)
-):
-    if current_user.role not in ["Admin", "Manager"]:
-        raise HTTPException(status_code=403, detail="Access denied")
-
-    return current_user
-
+# --------------------------------------------------
+# Admin/Manager: View all employees
+# --------------------------------------------------
 
 @router.get("/", response_model=list[EmployeeResponse])
 def get_employees(
@@ -130,10 +220,12 @@ def get_employees(
             Employee.employment_status == employment_status
         )
 
-    employees = query.all()
+    return query.all()
 
-    return employees
 
+# --------------------------------------------------
+# Admin/Manager: Update employee
+# --------------------------------------------------
 
 @router.patch("/{employee_id}", response_model=EmployeeResponse)
 def update_employee(
@@ -147,7 +239,10 @@ def update_employee(
     ).first()
 
     if employee is None:
-        raise HTTPException(status_code=404, detail="Employee not found")
+        raise HTTPException(
+            status_code=404,
+            detail="Employee not found"
+        )
 
     update_data = employee_data.model_dump(exclude_unset=True)
 
@@ -176,6 +271,10 @@ def update_employee(
     return employee
 
 
+# --------------------------------------------------
+# Admin: Update employee status
+# --------------------------------------------------
+
 @router.patch("/{employee_id}/status")
 def update_employee_status(
     employee_id: int,
@@ -188,11 +287,16 @@ def update_employee_status(
     ).first()
 
     if employee is None:
-        raise HTTPException(status_code=404, detail="Employee not found")
+        raise HTTPException(
+            status_code=404,
+            detail="Employee not found"
+        )
 
     if employment_status not in ["Active", "Inactive"]:
         raise HTTPException(
-            status_code=400, detail="Status must be Active or Inactive")
+            status_code=400,
+            detail="Status must be Active or Inactive"
+        )
 
     employee.employment_status = employment_status
 
@@ -202,19 +306,3 @@ def update_employee_status(
     return {
         "message": f"Employee status updated to {employment_status}"
     }
-
-
-@router.get("/me", response_model=EmployeeDepartmentResponse)
-def get_my_employee_profile(
-    current_user: User = Depends(get_authorized_employee),
-    db: Session = Depends(get_db)
-):
-    employee = db.query(Employee).filter(
-        Employee.user_id == current_user.id
-    ).first()
-
-    if employee is None:
-        raise HTTPException(
-            status_code=404, detail="Employee profile not found")
-
-    return employee

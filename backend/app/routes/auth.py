@@ -105,18 +105,41 @@ def change_password(
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db)
 ):
-
+    # Verify the user's current password.
     if not verify_password(
         passwords.current_password,
         current_user.hashed_password
     ):
         raise HTTPException(
-            status_code=400, detail="Incorrect current password")
+            status_code=400,
+            detail="Incorrect current password"
+        )
 
-    current_user.hashed_password = hash_password(passwords.new_password)
+    # Prevent using the same password again.
+    if passwords.current_password == passwords.new_password:
+        raise HTTPException(
+            status_code=400,
+            detail="New password must be different from current password"
+        )
 
+    # Check minimum password length.
+    if len(passwords.new_password) < 8:
+        raise HTTPException(
+            status_code=400,
+            detail="New password must contain at least 8 characters"
+        )
+
+    # Hash and save the new password.
+    current_user.hashed_password = hash_password(
+        passwords.new_password
+    )
+
+    # Remove the temporary password restriction.
     current_user.must_change_password = False
 
     db.commit()
+    db.refresh(current_user)
 
-    return {"message": "Password changed successfully"}
+    return {
+        "message": "Password changed successfully"
+    }

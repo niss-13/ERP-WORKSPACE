@@ -1,7 +1,7 @@
 
 import api from "./api";
 
-// Product information returned by the backend
+// Complete product information returned to Admins and Managers
 export interface Product {
   id: number;
   sku: string;
@@ -11,6 +11,17 @@ export interface Product {
   selling_price: number;
   stock_quantity: number;
   minimum_stock_level: number;
+  category_id: number;
+}
+
+// Limited product information returned to Employees
+export interface EmployeeProduct {
+  id: number;
+  sku: string;
+  name: string;
+  description: string | null;
+  selling_price: number;
+  stock_quantity: number;
   category_id: number;
 }
 
@@ -53,8 +64,14 @@ export interface StockHistory {
   created_at: string;
 }
 
-// Fetch all products
+// Fetch all products for Admins and Managers
 export const getProducts = async (): Promise<Product[]> => {
+  const response = await api.get("/api/products/");
+  return response.data;
+};
+
+// Fetch products for the Employee dashboard
+export const getEmployeeProducts = async (): Promise<EmployeeProduct[]> => {
   const response = await api.get("/api/products/");
   return response.data;
 };

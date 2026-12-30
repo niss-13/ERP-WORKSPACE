@@ -7,7 +7,15 @@ import {
 } from "react";
 
 import { useNavigate } from "react-router-dom";
-import { Search } from "lucide-react";
+import {
+  Search,
+  ChevronDown,
+  KeyRound,
+  LogOut,
+  UserRoundPen,
+} from "lucide-react";
+
+import { useAuth } from "../context/AuthContext";
 
 type HeaderProps = {
   name?: string;
@@ -30,9 +38,22 @@ const pages = [
 function Header({ name = "Admin", role = "Administrator" }: HeaderProps) {
   const [query, setQuery] = useState("");
   const [showSuggestions, setShowSuggestions] = useState(false);
+  const [showProfileMenu, setShowProfileMenu] = useState(false);
 
   const navigate = useNavigate();
   const searchRef = useRef<HTMLFormElement>(null);
+  const profileRef = useRef<HTMLDivElement>(null);
+
+  // Get the authenticated user directly from AuthContext.
+  const { logout, user } = useAuth();
+
+  // Use the authenticated role first, then fall back to the prop.
+  const currentRole = String(user?.role || role).trim();
+  const isEmployee = currentRole.toLowerCase() === "employee";
+
+  console.log("Logged-in user:", user);
+  console.log("Role received by Header:", user?.role);
+  console.log("Is Employee:", isEmployee);
 
   const now = new Date();
   const hour = now.getHours();
@@ -68,13 +89,45 @@ function Header({ name = "Admin", role = "Administrator" }: HeaderProps) {
     }
   };
 
+  // Opens the existing Employee Dashboard profile editor.
+  const handleUpdateProfile = () => {
+  setShowProfileMenu(false);
+
+  navigate("/dashboard", {
+    state: { openEditProfile: true },
+  });
+};
+
+  // Opens the Change Password page.
+  const handleChangePassword = () => {
+    setShowProfileMenu(false);
+    navigate("/change-password");
+  };
+
+  // Logs out the user and redirects to login.
+  const handleLogout = () => {
+    setShowProfileMenu(false);
+    logout();
+    navigate("/login", { replace: true });
+  };
+
+  // Closes menus when clicking outside.
   useEffect(() => {
     const handleOutsideClick = (event: MouseEvent) => {
+      const target = event.target as Node;
+
       if (
         searchRef.current &&
-        !searchRef.current.contains(event.target as Node)
+        !searchRef.current.contains(target)
       ) {
         setShowSuggestions(false);
+      }
+
+      if (
+        profileRef.current &&
+        !profileRef.current.contains(target)
+      ) {
+        setShowProfileMenu(false);
       }
     };
 
@@ -175,21 +228,87 @@ function Header({ name = "Admin", role = "Administrator" }: HeaderProps) {
           </p>
         </div>
 
-        {/* User profile */}
-        <div className="flex items-center gap-2">
-          <div className="w-9 h-9 rounded-full bg-[#453A4B] text-white flex items-center justify-center text-sm font-semibold">
-            {name.charAt(0).toUpperCase()}
-          </div>
+        {/* User profile dropdown */}
+        <div className="relative" ref={profileRef}>
+          <button
+            type="button"
+            onClick={() => setShowProfileMenu((prev) => !prev)}
+            aria-expanded={showProfileMenu}
+            aria-label="Open profile menu"
+            className="flex items-center gap-2 rounded-lg px-2 py-1.5 hover:bg-[#F3EAF3] transition-colors"
+          >
+            <div className="w-9 h-9 rounded-full bg-[#453A4B] text-white flex items-center justify-center text-sm font-semibold">
+              {name.charAt(0).toUpperCase()}
+            </div>
 
-          <div className="hidden sm:block">
-            <p className="text-xs font-semibold text-[#382B3C]">
-              {name}
-            </p>
+            <div className="hidden sm:block text-left">
+              <p className="text-xs font-semibold text-[#382B3C]">
+                {name}
+              </p>
 
-            <p className="text-[11px] text-[#897A8D] mt-0.5">
-              {role}
-            </p>
-          </div>
+              <p className="text-[11px] text-[#897A8D] mt-0.5">
+                {currentRole}
+              </p>
+            </div>
+
+            <ChevronDown
+              size={15}
+              strokeWidth={1.8}
+              className={`text-[#897A8D] transition-transform ${
+                showProfileMenu ? "rotate-180" : ""
+              }`}
+            />
+          </button>
+
+          {showProfileMenu && (
+            <div className="absolute right-0 top-full mt-2 w-56 rounded-xl border border-[#E6DDE6] bg-white shadow-xl shadow-[#453A4B]/10 py-2 z-[110]">
+
+              {/* Profile information */}
+              <div className="px-4 py-2.5 border-b border-[#F0E9EF]">
+                <p className="text-sm font-semibold text-[#382B3C]">
+                  {name}
+                </p>
+
+                <p className="text-xs text-[#897A8D] mt-1">
+                  {currentRole}
+                </p>
+              </div>
+
+              {/* Update Profile - Employees only */}
+              {isEmployee && (
+                <button
+                  type="button"
+                  onClick={handleUpdateProfile}
+                  className="w-full flex items-center gap-3 px-4 py-3 text-sm text-[#514354] hover:bg-[#F3EAF3] hover:text-[#76577D] transition-colors"
+                >
+                  <UserRoundPen size={16} strokeWidth={1.8} />
+                  <span>Update Profile</span>
+                </button>
+              )}
+
+              {/* Change Password */}
+              <button
+                type="button"
+                onClick={handleChangePassword}
+                className="w-full flex items-center gap-3 px-4 py-3 text-sm text-[#514354] hover:bg-[#F3EAF3] hover:text-[#76577D] transition-colors"
+              >
+                <KeyRound size={16} strokeWidth={1.8} />
+                <span>Change Password</span>
+              </button>
+
+              <div className="border-t border-[#F0E9EF] my-1" />
+
+              {/* Logout */}
+              <button
+                type="button"
+                onClick={handleLogout}
+                className="w-full flex items-center gap-3 px-4 py-3 text-sm text-[#A36F67] hover:bg-[#F8EEEC] transition-colors"
+              >
+                <LogOut size={16} strokeWidth={1.8} />
+                <span>Logout</span>
+              </button>
+            </div>
+          )}
         </div>
       </div>
     </header>
