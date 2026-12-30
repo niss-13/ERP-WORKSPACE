@@ -1,3 +1,4 @@
+import os
 from fastapi import FastAPI
 
 from fastapi.middleware.cors import CORSMiddleware
@@ -25,18 +26,28 @@ from app.routes.dashboard import router as dashboard_router
 from app.routes import invoices
 
 app = FastAPI(
-    title="Mini ERP Management System",
+    title="ERP Workspace",
     description="An ERP system to manage employees, inventory, customers, suppliers, purchases and sales.",
     version="1.0.0"
 )
 
 # Allow the React frontend to communicate with FastAPI
+
+# Allow local development and the deployed Vercel frontend.
+frontend_origins = [
+    "http://localhost:5173",
+    "http://127.0.0.1:5173",
+]
+
+# Read the deployed frontend URL from an environment variable.
+vercel_url = os.getenv("FRONTEND_URL")
+
+if vercel_url:
+    frontend_origins.append(vercel_url.rstrip("/"))
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[
-        "http://localhost:5173",
-        "http://127.0.0.1:5173",
-    ],
+    allow_origins=frontend_origins,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -59,4 +70,4 @@ app.include_router(invoices.router)
 
 @app.get("/")
 def home():
-    return {"message": "Welcome to Mini ERP Management System"}
+    return {"message": "Welcome to ERP Workspace"}
