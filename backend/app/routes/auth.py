@@ -143,3 +143,27 @@ def change_password(
     return {
         "message": "Password changed successfully"
     }
+
+
+@router.get("/debug-admin")
+def debug_admin(db: Session = Depends(get_db)):
+    from app.core.config import ADMIN_EMAIL, ADMIN_PASSWORD
+    from app.core.security import verify_password
+
+    admin = db.query(User).filter(
+        User.email == ADMIN_EMAIL
+    ).first()
+
+    if not admin:
+        return {"admin_found": False}
+
+    return {
+        "admin_found": True,
+        "email_matches": admin.email == ADMIN_EMAIL,
+        "is_active": admin.is_active,
+        "role": admin.role,
+        "password_matches": verify_password(
+            ADMIN_PASSWORD,
+            admin.hashed_password
+        )
+    }
