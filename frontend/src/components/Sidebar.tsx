@@ -135,7 +135,6 @@ function Sidebar() {
         ) : (
           <PanelLeftClose size={18} />
         )}
-        {!collapsed && <span>Collapse</span>}
       </button>
 
       {/* Navigation links based on user role */}

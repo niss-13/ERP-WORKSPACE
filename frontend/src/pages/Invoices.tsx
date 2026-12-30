@@ -8,11 +8,6 @@ import {
   Eye,
   CreditCard,
   X,
-  CalendarDays,
-  User,
-  Package,
-  Phone,
-  Mail,
   Download,
 } from "lucide-react";
 
@@ -45,141 +40,172 @@ const formatDate = (date: string) =>
     year: "numeric",
   });
 
+// Fill in your business details. Empty fields are not printed.
+const SELLER = {
+  name: "ERP Workspace",
+  address: "", // e.g. "12 MG Road, Indore, Madhya Pradesh 452001"
+  phone: "",
+  email: "",
+  gstin: "",
+  bank: "", // e.g. "Bank: HDFC | A/c: 000000 | IFSC: HDFC0000000"
+};
+
+const num = (v: number | string) => Number(v) || 0;
+
+// Built-in PDF fonts have no rupee symbol, so amounts are labelled "Rs."
+const money = (v: number) =>
+  v.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+const date = (d: string) =>
+  new Date(d).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" });
+
+const ONES = ["", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine",
+  "Ten", "Eleven", "Twelve", "Thirteen", "Fourteen", "Fifteen", "Sixteen", "Seventeen",
+  "Eighteen", "Nineteen"];
+const TENS = ["", "", "Twenty", "Thirty", "Forty", "Fifty", "Sixty", "Seventy", "Eighty", "Ninety"];
+
+// Indian numbering system: thousand, lakh, crore.
+const words = (n: number): string => {
+  if (n < 20) return ONES[n];
+  if (n < 100) return [TENS[Math.floor(n / 10)], ONES[n % 10]].filter(Boolean).join(" ");
+  const units: [number, string][] = [[10000000, "Crore"], [100000, "Lakh"], [1000, "Thousand"], [100, "Hundred"]];
+  const [size, label] = units.find(([s]) => n >= s)!;
+  return [words(Math.floor(n / size)), label, words(n % size)].filter(Boolean).join(" ");
+};
+
+const amountInWords = (value: number) => {
+  const paise = Math.round(value * 100);
+  const r = Math.floor(paise / 100);
+  const p = paise % 100;
+  return `Rupees ${words(r) || "Zero"}${p ? ` and ${words(p)} Paise` : ""} Only`;
+};
+
 // Generate and download an invoice as a PDF.
 const downloadInvoicePDF = (invoice: Invoice) => {
   const doc = new jsPDF();
-  const pageWidth = doc.internal.pageSize.getWidth();
-  const pageHeight = doc.internal.pageSize.getHeight();
+  const L = 10, R = 200, MID = 118, BOTTOM = 282;
+  const total = num(invoice.total_amount);
+  const paid = num(invoice.paid_amount);
+  const balance = Math.max(total - paid, 0);
 
-  const total = toNumber(invoice.total_amount);
-  const paid = toNumber(invoice.paid_amount);
-  const balance = total - paid;
+  const text = (value: string | string[], x: number, y: number, size = 9, bold = false,
+    align: "left" | "center" | "right" = "left") => {
+    doc.setFont("helvetica", bold ? "bold" : "normal");
+    doc.setFontSize(size);
+    doc.setTextColor(0);
+    doc.text(value, x, y, { align });
+  };
+  const wrap = (value: string, width: number, size = 9, bold = false): string[] => {
+    doc.setFont("helvetica", bold ? "bold" : "normal");
+    doc.setFontSize(size);
+    return doc.splitTextToSize(value, width);
+  };
+  const line = (x1: number, y1: number, x2: number, y2: number) => doc.line(x1, y1, x2, y2);
+  const pen = () => { doc.setDrawColor(0); doc.setLineWidth(0.3); };
+  pen();
 
-  // Invoice heading.
-  doc.setFont("helvetica", "bold");
-  doc.setFontSize(24);
-  doc.setTextColor(81, 67, 84);
-  doc.text("INVOICE", 15, 22);
+  // Title
+  text("INVOICE", 105, 17, 14, true, "center");
+  line(L, 21, R, 21);
 
-  doc.setFont("helvetica", "normal");
-  doc.setFontSize(10);
-  doc.text(invoice.invoice_number, 15, 30);
-
-  doc.setTextColor(100, 90, 100);
-  doc.text(
-    `Invoice Date: ${formatDate(invoice.invoice_date)}`,
-    pageWidth - 15,
-    22,
-    { align: "right" }
-  );
-  doc.text(`Sale ID: ${invoice.sale_id}`, pageWidth - 15, 30, {
-    align: "right",
+  // Seller and customer (left)
+  let y = 28;
+  text(SELLER.name, L + 3, y, 14, true);
+  y += 5;
+  [SELLER.address, SELLER.phone && `Phone: ${SELLER.phone}`, SELLER.email,
+    SELLER.gstin && `GSTIN: ${SELLER.gstin}`].filter(Boolean).forEach((v) => {
+    const l = wrap(v as string, MID - L - 6);
+    text(l, L + 3, y);
+    y += l.length * 4.3;
   });
+  const split = Math.max(y + 1, 45);
+  line(L, split, MID, split);
+  text("Bill To:", L + 3, split + 6);
+  const name = wrap(invoice.customer.customer_name, MID - L - 6, 10.5, true);
+  text(name, L + 3, split + 12, 10.5, true);
+  y = split + 12 + name.length * 4.8;
+  [invoice.customer.email, invoice.customer.phone && `Phone: ${invoice.customer.phone}`]
+    .filter(Boolean).forEach((v) => {
+      const l = wrap(v as string, MID - L - 6);
+      text(l, L + 3, y);
+      y += l.length * 4.3;
+    });
+  const headerEnd = Math.max(y + 1, split + 30);
 
-  // Divider below the heading.
-  doc.setDrawColor(215, 196, 219);
-  doc.line(15, 37, pageWidth - 15, 37);
+  // Invoice details (right)
+  line(MID, 21, MID, headerEnd);
+  const cell = (headerEnd - 21) / 4;
+  [["Invoice No.", invoice.invoice_number], ["Invoice Date", date(invoice.invoice_date)],
+    ["Sale Reference", `#${invoice.sale_id}`], ["Payment Status", invoice.payment_status]]
+    .forEach(([label, value], i) => {
+      const top = 21 + i * cell;
+      if (i) line(MID, top, R, top);
+      text(label, MID + 3, top + cell / 2 + 1.2);
+      text(value, R - 3, top + cell / 2 + 1.2, 9.5, true, "right");
+    });
 
-  // Customer information.
-  doc.setFont("helvetica", "bold");
-  doc.setFontSize(12);
-  doc.setTextColor(81, 67, 84);
-  doc.text("Bill To", 15, 49);
-
-  doc.setFont("helvetica", "normal");
-  doc.setFontSize(10);
-  doc.setTextColor(80, 80, 80);
-  doc.text(invoice.customer.customer_name, 15, 57);
-  doc.text(invoice.customer.email || "No email provided", 15, 64);
-  doc.text(invoice.customer.phone, 15, 71);
-
-  // Invoice product table.
+  // Items: blank space runs down to the total, like a printed bill book.
+  const X = [L, 22, 120, 138, 168, R];
   autoTable(doc, {
-    startY: 82,
-    head: [["Product", "Quantity", "Unit Price", "Subtotal"]],
-    body: invoice.items.map((item) => [
-      item.product_name,
-      String(item.quantity),
-      `INR ${toNumber(item.unit_price).toFixed(2)}`,
-      `INR ${toNumber(item.subtotal).toFixed(2)}`,
-    ]),
-    theme: "grid",
-    headStyles: {
-      fillColor: [118, 87, 125],
-      textColor: [255, 255, 255],
-      fontStyle: "bold",
-    },
-    bodyStyles: {
-      textColor: [81, 67, 84],
-      fontSize: 9,
-    },
-    styles: {
-      cellPadding: 4,
-    },
-    columnStyles: {
-      1: { halign: "center" },
-      2: { halign: "right" },
-      3: { halign: "right" },
-    },
+    startY: headerEnd,
+    margin: { left: L, right: L, top: 12, bottom: 297 - BOTTOM },
+    head: [["S.No", "Description of Goods", "Qty", "Rate (Rs.)", "Amount (Rs.)"]],
+    body: invoice.items.map((item, i) => [String(i + 1), item.product_name,
+      String(item.quantity), money(num(item.unit_price)), money(num(item.subtotal))]),
+    theme: "plain",
+    styles: { fontSize: 9, textColor: 0, cellPadding: 2.5, lineColor: 0,
+      lineWidth: { left: 0.3, right: 0.3 }, overflow: "linebreak" },
+    headStyles: { fontStyle: "bold", halign: "center", lineWidth: 0.3, fillColor: [232, 232, 232] },
+    columnStyles: { 0: { cellWidth: 12, halign: "center" }, 1: { cellWidth: 98 },
+      2: { cellWidth: 18, halign: "center" }, 3: { cellWidth: 30, halign: "right" },
+      4: { cellWidth: 32, halign: "right" } },
   });
 
-  // Payment summary.
-  const tableEndY =
-    (doc as any).lastAutoTable?.finalY ?? 90;
-
-  let summaryY = tableEndY + 15;
-
-  if (summaryY + 40 > pageHeight - 20) {
+  pen();
+  let end = (doc as any).lastAutoTable.finalY;
+  const FOOT = 82; // height of totals, words and signature
+  if (end > BOTTOM - FOOT) {
+    line(L, end, R, end);
     doc.addPage();
-    summaryY = 25;
+    pen();
+    end = 12;
+    line(L, end, R, end);
+  }
+  const t = BOTTOM - FOOT;
+  X.forEach((x) => line(x, end, x, t));
+
+  // Totals
+  [["Total", total], ["Amount Paid", paid], ["Balance Due", balance]].forEach(([label, value], i) => {
+    const top = t + i * 9;
+    line(L, top, R, top);
+    text(label as string, 165, top + 6, 10, i !== 1, "right");
+    text(money(value as number), R - 2.5, top + 6, 10, i !== 1, "right");
+  });
+  line(168, t, 168, t + 27);
+  line(L, t + 27, R, t + 27);
+
+  text("Amount in words:", L + 3, t + 33);
+  text(wrap(amountInWords(total), R - L - 6, 10, true), L + 3, t + 39, 10, true);
+  line(L, t + 49, R, t + 49);
+
+  // Bank details or terms (left), signature (right)
+  line(MID, t + 49, MID, BOTTOM);
+  if (SELLER.bank) {
+    text("Bank Details:", L + 3, t + 55, 9, true);
+    text(wrap(SELLER.bank, MID - L - 6), L + 3, t + 61);
+  }
+  text(`For ${SELLER.name}`, R - 3, t + 55, 9, true, "right");
+  text("Authorised Signatory", R - 3, BOTTOM - 4, 9, false, "right");
+
+  // Outer border and page number
+  const pages = doc.getNumberOfPages();
+  for (let p = 1; p <= pages; p++) {
+    doc.setPage(p);
+    pen();
+    doc.rect(L, p === 1 ? 10 : 12, R - L, BOTTOM - (p === 1 ? 10 : 12));
+    text(`Page ${p} of ${pages}`, R, BOTTOM + 6, 8, false, "right");
   }
 
-  doc.setFontSize(10);
-  doc.setFont("helvetica", "normal");
-  doc.setTextColor(80, 80, 80);
-
-  doc.text("Total Amount", 125, summaryY);
-  doc.text(`INR ${total.toFixed(2)}`, pageWidth - 15, summaryY, {
-    align: "right",
-  });
-
-  doc.text("Amount Paid", 125, summaryY + 9);
-  doc.setTextColor(87, 116, 90);
-  doc.text(`INR ${paid.toFixed(2)}`, pageWidth - 15, summaryY + 9, {
-    align: "right",
-  });
-
-  doc.setDrawColor(215, 196, 219);
-  doc.line(125, summaryY + 14, pageWidth - 15, summaryY + 14);
-
-  doc.setFont("helvetica", "bold");
-  doc.setTextColor(81, 67, 84);
-
-  doc.text("Remaining Balance", 125, summaryY + 23);
-  doc.text(`INR ${balance.toFixed(2)}`, pageWidth - 15, summaryY + 23, {
-    align: "right",
-  });
-
-  doc.setFont("helvetica", "normal");
-  doc.text(`Payment Status: ${invoice.payment_status}`, 15, summaryY + 23);
-
-  // Add footer to every PDF page.
-  const pageCount = doc.getNumberOfPages();
-
-  for (let page = 1; page <= pageCount; page++) {
-    doc.setPage(page);
-    doc.setFontSize(8);
-    doc.setTextColor(140, 130, 140);
-
-    doc.text(
-      "Generated from ERP Management System",
-      pageWidth / 2,
-      pageHeight - 10,
-      { align: "center" }
-    );
-  }
-
-  // Save the PDF using the invoice number.
   doc.save(`${invoice.invoice_number}.pdf`);
 };
 
@@ -338,7 +364,6 @@ export default function Invoices() {
 
   return (
     <div className="space-y-7 p-6">
-
       {/* Page heading */}
       <div>
         <h1 className="font-serif text-3xl italic text-[#514354]">
@@ -364,7 +389,6 @@ export default function Invoices() {
 
       {/* Invoice overview cards */}
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
-
         <div className="border border-[#D7C4DB] bg-[#E8DCEB] p-4">
           <div className="flex items-center justify-between">
             <p className="text-xs font-medium text-[#76577D]">
@@ -424,12 +448,10 @@ export default function Invoices() {
             Pending payments
           </p>
         </div>
-
       </div>
 
       {/* Invoice directory */}
       <div className="border border-[#E5DCE5] bg-white">
-
         <div className="flex flex-col gap-4 border-b border-[#E5DCE5] p-5 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <h2 className="font-serif text-xl italic text-[#514354]">
@@ -441,7 +463,6 @@ export default function Invoices() {
           </div>
 
           <div className="flex flex-col gap-3 sm:flex-row">
-
             <div className="relative">
               <Search
                 size={16}
@@ -466,7 +487,6 @@ export default function Invoices() {
               <option value="Partially Paid">Partially Paid</option>
               <option value="Unpaid">Unpaid</option>
             </select>
-
           </div>
         </div>
 
@@ -491,7 +511,6 @@ export default function Invoices() {
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full min-w-[950px] text-left">
-
               <thead className="bg-[#F8F5F2]">
                 <tr className="text-xs font-medium text-[#76577D]">
                   <th className="px-5 py-4">Invoice</th>
@@ -526,7 +545,9 @@ export default function Invoices() {
                       </td>
 
                       <td className="px-5 py-4 text-[#514354]">
-                        {invoice.customer.customer_name}
+                        <div className="max-w-[220px] whitespace-normal break-words">
+                          {invoice.customer.customer_name}
+                        </div>
                       </td>
 
                       <td className="px-5 py-4 text-[#806F80]">
@@ -557,7 +578,6 @@ export default function Invoices() {
 
                       <td className="px-5 py-4">
                         <div className="flex items-center justify-center gap-4">
-
                           <button
                             onClick={() => setSelectedInvoice(invoice)}
                             title="View invoice"
@@ -584,14 +604,12 @@ export default function Invoices() {
                               <CreditCard size={17} strokeWidth={1.7} />
                             </button>
                           )}
-
                         </div>
                       </td>
                     </tr>
                   );
                 })}
               </tbody>
-
             </table>
           </div>
         )}
@@ -599,177 +617,137 @@ export default function Invoices() {
         <div className="border-t border-[#E5DCE5] px-5 py-3 text-xs text-[#806F80]">
           Showing {filteredInvoices.length} of {invoices.length} invoices
         </div>
-
       </div>
 
-      {/* Invoice details modal */}
-      {selectedInvoice && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
-          <div className="max-h-[90vh] w-full max-w-2xl overflow-y-auto bg-white">
+      {/* Invoice preview modal (matches the PDF layout) */}
+      {selectedInvoice && (() => {
+        const total = toNumber(selectedInvoice.total_amount);
+        const paid = toNumber(selectedInvoice.paid_amount);
+        const balance = Math.max(total - paid, 0);
+        const { customer } = selectedInvoice;
+        const th = "border-r border-black px-2 py-2 last:border-r-0";
+        const td = "border-r border-black px-2 py-2 align-top last:border-r-0";
 
-            <div className="flex items-center justify-between border-b border-[#E5DCE5] p-5">
-              <div>
-                <h2 className="font-serif text-xl italic text-[#514354]">
-                  Invoice Details
-                </h2>
-                <p className="mt-1 text-xs text-[#806F80]">
+        return (
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
+            <div className="flex max-h-[90vh] w-full max-w-3xl flex-col bg-white">
+              <div className="flex items-center justify-between border-b border-[#E5DCE5] px-5 py-3">
+                <h2 className="text-sm font-medium text-[#514354]">
                   {selectedInvoice.invoice_number}
-                </p>
+                </h2>
+                <button
+                  onClick={() => setSelectedInvoice(null)}
+                  title="Close"
+                  className="text-[#806F80] hover:text-[#514354]"
+                >
+                  <X size={20} />
+                </button>
               </div>
 
-              <button
-                onClick={() => setSelectedInvoice(null)}
-                className="text-[#806F80] hover:text-[#514354]"
-              >
-                <X size={20} />
-              </button>
-            </div>
-
-            <div className="space-y-6 p-5">
-
-              {/* Customer and invoice information */}
-              <div className="grid gap-5 sm:grid-cols-2">
-
-                <div className="border border-[#E5DCE5] p-4">
-                  <div className="mb-3 flex items-center gap-2 text-[#76577D]">
-                    <User size={17} />
-                    <h3 className="text-sm font-medium">Customer Details</h3>
+              <div className="overflow-auto p-5">
+                <div className="min-w-[600px] border border-black text-xs text-black">
+                  <div className="border-b border-black py-2 text-center text-lg font-bold">
+                    INVOICE
                   </div>
 
-                  <p className="font-medium text-[#514354]">
-                    {selectedInvoice.customer.customer_name}
-                  </p>
+                  <div className="grid grid-cols-[3fr_2fr] border-b border-black">
+                    <div className="border-r border-black">
+                      <div className="space-y-1 border-b border-black p-3">
+                        <p className="text-lg font-bold">{SELLER.name}</p>
+                        {SELLER.address && <p>{SELLER.address}</p>}
+                        {SELLER.phone && <p>Phone: {SELLER.phone}</p>}
+                        {SELLER.email && <p>{SELLER.email}</p>}
+                        {SELLER.gstin && <p>GSTIN: {SELLER.gstin}</p>}
+                      </div>
+                      <div className="space-y-1 break-words p-3">
+                        <p>Bill To:</p>
+                        <p className="text-sm font-bold">{customer.customer_name}</p>
+                        {customer.email && <p>{customer.email}</p>}
+                        {customer.phone && <p>Phone: {customer.phone}</p>}
+                      </div>
+                    </div>
 
-                  <p className="mt-2 flex items-center gap-2 text-xs text-[#806F80]">
-                    <Mail size={14} />
-                    {selectedInvoice.customer.email || "No email provided"}
-                  </p>
-
-                  <p className="mt-2 flex items-center gap-2 text-xs text-[#806F80]">
-                    <Phone size={14} />
-                    {selectedInvoice.customer.phone}
-                  </p>
-                </div>
-
-                <div className="border border-[#E5DCE5] p-4">
-                  <div className="mb-3 flex items-center gap-2 text-[#76577D]">
-                    <CalendarDays size={17} />
-                    <h3 className="text-sm font-medium">Invoice Information</h3>
+                    <div className="flex flex-col divide-y divide-black">
+                      {[
+                        ["Invoice No.", selectedInvoice.invoice_number],
+                        ["Invoice Date", date(selectedInvoice.invoice_date)],
+                        ["Sale Reference", `#${selectedInvoice.sale_id}`],
+                        ["Payment Status", selectedInvoice.payment_status],
+                      ].map(([label, value]) => (
+                        <div key={label} className="flex flex-1 items-center justify-between gap-2 px-3 py-2">
+                          <span>{label}</span>
+                          <span className="font-bold">{value}</span>
+                        </div>
+                      ))}
+                    </div>
                   </div>
 
-                  <p className="text-xs text-[#806F80]">
-                    Invoice Number
-                  </p>
-                  <p className="mt-1 font-medium text-[#514354]">
-                    {selectedInvoice.invoice_number}
-                  </p>
-
-                  <p className="mt-3 text-xs text-[#806F80]">
-                    Invoice Date
-                  </p>
-                  <p className="mt-1 text-sm text-[#514354]">
-                    {formatDate(selectedInvoice.invoice_date)}
-                  </p>
-
-                  <p className="mt-3 text-xs text-[#806F80]">
-                    Related Sale
-                  </p>
-                  <p className="mt-1 text-sm text-[#514354]">
-                    Sale #{selectedInvoice.sale_id}
-                  </p>
-                </div>
-
-              </div>
-
-              {/* Invoice items */}
-              <div>
-                <div className="mb-3 flex items-center gap-2">
-                  <Package size={17} className="text-[#76577D]" />
-                  <h3 className="text-sm font-medium text-[#514354]">
-                    Invoice Items
-                  </h3>
-                </div>
-
-                <div className="overflow-x-auto border border-[#E5DCE5]">
-                  <table className="w-full min-w-[450px] text-left text-sm">
-                    <thead className="bg-[#F8F5F2] text-xs text-[#76577D]">
+                  <table className="w-full border-b border-black">
+                    <thead className="border-b border-black bg-[#E8E8E8]">
                       <tr>
-                        <th className="px-4 py-3">Product</th>
-                        <th className="px-4 py-3">Quantity</th>
-                        <th className="px-4 py-3">Unit Price</th>
-                        <th className="px-4 py-3">Subtotal</th>
+                        <th className={`${th} w-12`}>S.No</th>
+                        <th className={th}>Description of Goods</th>
+                        <th className={`${th} w-14`}>Qty</th>
+                        <th className={`${th} w-28 text-right`}>Rate (Rs.)</th>
+                        <th className={`${th} w-28 text-right`}>Amount (Rs.)</th>
                       </tr>
                     </thead>
-
-                    <tbody className="divide-y divide-[#EEE7EE]">
+                    <tbody>
                       {selectedInvoice.items.map((item, index) => (
                         <tr key={`${item.product_id}-${index}`}>
-                          <td className="px-4 py-3 text-[#514354]">
-                            {item.product_name}
-                          </td>
-                          <td className="px-4 py-3 text-[#806F80]">
-                            {item.quantity}
-                          </td>
-                          <td className="px-4 py-3 text-[#806F80]">
-                            {formatCurrency(item.unit_price)}
-                          </td>
-                          <td className="px-4 py-3 font-medium text-[#514354]">
-                            {formatCurrency(item.subtotal)}
-                          </td>
+                          <td className={`${td} text-center`}>{index + 1}</td>
+                          <td className={td}>{item.product_name}</td>
+                          <td className={`${td} text-center`}>{item.quantity}</td>
+                          <td className={`${td} text-right`}>{money(toNumber(item.unit_price))}</td>
+                          <td className={`${td} text-right`}>{money(toNumber(item.subtotal))}</td>
                         </tr>
                       ))}
+                      {/* Blank space, like a printed bill book */}
+                      <tr className="h-32">
+                        {[0, 1, 2, 3, 4].map((i) => (
+                          <td key={i} className={td} />
+                        ))}
+                      </tr>
                     </tbody>
                   </table>
+
+                  {([
+                    ["Total", total],
+                    ["Amount Paid", paid],
+                    ["Balance Due", balance],
+                  ] as const).map(([label, value]) => (
+                    <div
+                      key={label}
+                      className={`flex border-b border-black ${label === "Amount Paid" ? "" : "font-bold"}`}
+                    >
+                      <span className="flex-1 border-r border-black px-2 py-2 text-right">{label}</span>
+                      <span className="w-28 px-2 py-2 text-right">{money(value)}</span>
+                    </div>
+                  ))}
+
+                  <div className="border-b border-black p-3">
+                    <p>Amount in words:</p>
+                    <p className="mt-1 text-sm font-bold">{amountInWords(total)}</p>
+                  </div>
+
+                  <div className="grid grid-cols-[3fr_2fr]">
+                    <div className="border-r border-black p-3">
+                      {SELLER.bank && (
+                        <>
+                          <p className="font-bold">Bank Details:</p>
+                          <p className="mt-1">{SELLER.bank}</p>
+                        </>
+                      )}
+                    </div>
+                    <div className="flex h-24 flex-col justify-between p-3 text-right">
+                      <p className="font-bold">For {SELLER.name}</p>
+                      <p>Authorised Signatory</p>
+                    </div>
+                  </div>
                 </div>
               </div>
 
-              {/* Payment summary */}
-              <div className="ml-auto max-w-sm space-y-3 border border-[#E5DCE5] p-4">
-
-                <div className="flex justify-between text-sm">
-                  <span className="text-[#806F80]">Total Amount</span>
-                  <span className="font-medium text-[#514354]">
-                    {formatCurrency(selectedInvoice.total_amount)}
-                  </span>
-                </div>
-
-                <div className="flex justify-between text-sm">
-                  <span className="text-[#806F80]">Amount Paid</span>
-                  <span className="font-medium text-[#57745A]">
-                    {formatCurrency(selectedInvoice.paid_amount)}
-                  </span>
-                </div>
-
-                <div className="flex justify-between border-t border-[#E5DCE5] pt-3 text-sm">
-                  <span className="font-medium text-[#514354]">
-                    Remaining Balance
-                  </span>
-                  <span className="font-semibold text-[#A36F67]">
-                    {formatCurrency(
-                      toNumber(selectedInvoice.total_amount) -
-                        toNumber(selectedInvoice.paid_amount)
-                    )}
-                  </span>
-                </div>
-
-                <div className="flex items-center justify-between">
-                  <span className="text-xs text-[#806F80]">
-                    Payment Status
-                  </span>
-                  <span
-                    className={`border px-2.5 py-1 text-xs font-medium ${getStatusStyle(
-                      selectedInvoice.payment_status
-                    )}`}
-                  >
-                    {selectedInvoice.payment_status}
-                  </span>
-                </div>
-
-              </div>
-
-              {/* Download PDF and payment actions */}
-              <div className="flex flex-col gap-3 sm:flex-row">
-
+              <div className="flex flex-col gap-3 border-t border-[#E5DCE5] p-4 sm:flex-row">
                 <button
                   onClick={() => downloadInvoicePDF(selectedInvoice)}
                   className="flex flex-1 items-center justify-center gap-2 border border-[#D7C4DB] px-4 py-3 text-sm font-medium text-[#76577D] hover:bg-[#F8F5F2]"
@@ -778,8 +756,7 @@ export default function Invoices() {
                   Download PDF
                 </button>
 
-                {toNumber(selectedInvoice.total_amount) >
-                  toNumber(selectedInvoice.paid_amount) && (
+                {balance > 0 && (
                   <button
                     onClick={() => {
                       openPaymentModal(selectedInvoice);
@@ -790,19 +767,16 @@ export default function Invoices() {
                     Record Payment
                   </button>
                 )}
-
               </div>
-
             </div>
           </div>
-        </div>
-      )}
+        );
+      })()}
 
       {/* Record payment modal */}
       {paymentInvoice && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
           <div className="w-full max-w-md bg-white">
-
             <div className="flex items-center justify-between border-b border-[#E5DCE5] p-5">
               <div>
                 <h2 className="font-serif text-xl italic text-[#514354]">
@@ -822,7 +796,6 @@ export default function Invoices() {
             </div>
 
             <form onSubmit={handleRecordPayment} className="space-y-5 p-5">
-
               <div className="border border-[#D7C4DB] bg-[#F8F5F2] p-4">
                 <p className="text-xs text-[#806F80]">
                   Remaining Balance
@@ -879,12 +852,10 @@ export default function Invoices() {
                   {paymentLoading ? "Saving..." : "Confirm Payment"}
                 </button>
               </div>
-
             </form>
           </div>
         </div>
       )}
-
     </div>
   );
 }

@@ -552,9 +552,11 @@ export default function Sales() {
                     <td className="px-5 py-4 font-medium text-[#514354]">
                       {sale.sale_number}
                     </td>
-                    <td className="px-5 py-4 text-[#514354]">
+                     <td className="px-5 py-4 text-[#514354]">
+                      <div className="max-w-[220px] whitespace-normal break-words">
                       {getCustomerName(sale.customer_id)}
-                    </td>
+                      </div>
+                     </td>
                     <td className="px-5 py-4 text-[#897E89]">
                       {formatDate(sale.created_at)}
                     </td>
@@ -850,8 +852,8 @@ export default function Sales() {
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div>
                   <p className="text-xs text-[#897E89]">Customer</p>
-                  <p className="mt-1 text-sm font-medium text-[#514354]">
-                    {getCustomerName(selectedSale.customer_id)}
+                  <p className="mt-1 max-w-full break-words whitespace-normal text-sm font-medium text-[#514354]">
+                   {getCustomerName(selectedSale.customer_id)}
                   </p>
                 </div>
 
