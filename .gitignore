@@ -47,3 +47,4 @@ Thumbs.db
 *.sqlite3
 *.dump
 *.sql
+.neon
