@@ -1,20 +1,49 @@
-# Python virtual environment
+
+# Python virtual environments
 venv/
 backend/venv/
+.venv/
+backend/.venv/
 
 # Environment variables and secrets
 .env
+.env.*
+!.env.example
 backend/.env
+backend/.env.*
+!backend/.env.example
+frontend/.env
+frontend/.env.*
+!frontend/.env.example
 
 # Python cache
 __pycache__/
-*.pyc
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
 
 # IDE settings
 .vscode/
+.idea/
 
 # Frontend dependencies
 node_modules/
+frontend/node_modules/
 
 # Build files
 dist/
+frontend/dist/
+build/
+
+# Operating system files
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+
+# Database files and backups
+*.db
+*.sqlite3
+*.dump
+*.sql
