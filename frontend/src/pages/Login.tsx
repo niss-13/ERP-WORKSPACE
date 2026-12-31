@@ -12,6 +12,9 @@ import {
   ShoppingBag,
   FileText,
   Sparkles,
+  LockKeyhole,
+  TrendingUp,
+  CheckCircle2,
 } from "lucide-react";
 
 const inputClass =
@@ -20,9 +23,10 @@ const inputClass =
 function Brand() {
   return (
     <div className="flex items-center gap-3">
-      <div className="w-11 h-11 rounded-xl bg-[#6B5B70] flex items-center justify-center text-white">
+      <div className="w-11 h-11 rounded-xl bg-[#6B5B70] flex items-center justify-center text-white shadow-sm">
         <Blocks size={22} strokeWidth={1.7} />
       </div>
+
       <p className="text-sm font-bold tracking-[0.13em] text-[#382B3C]">
         ERP WORKSPACE
       </p>
@@ -33,14 +37,15 @@ function Brand() {
 // Decorative floating business illustration
 function FloatingIllustration() {
   return (
-    <div className="login-scene relative w-full max-w-[440px] mx-auto" aria-hidden="true">
+    <div className="login-scene relative w-full max-w-[450px] mx-auto" aria-hidden="true">
+      <div className="scene-backdrop" />
       <div className="scene-cloud scene-cloud-one" />
       <div className="scene-cloud scene-cloud-two" />
 
       {/* Main floating parcel */}
       <div className="scene-float scene-parcel">
         <div className="scene-glossy-box">
-          <Package size={65} strokeWidth={1.3} />
+          <Package size={64} strokeWidth={1.3} />
         </div>
         <div className="scene-label">Your business</div>
       </div>
@@ -48,17 +53,48 @@ function FloatingIllustration() {
       {/* Floating shopping bag */}
       <div className="scene-float scene-bag">
         <div className="scene-small-box scene-peach">
-          <ShoppingBag size={42} strokeWidth={1.5} />
+          <ShoppingBag size={40} strokeWidth={1.5} />
         </div>
       </div>
 
       {/* Floating invoice */}
       <div className="scene-float scene-invoice">
         <div className="scene-paper">
-          <FileText size={36} strokeWidth={1.5} />
+          <FileText size={35} strokeWidth={1.5} />
           <div className="scene-paper-line" />
           <div className="scene-paper-line short" />
           <div className="scene-paper-line" />
+        </div>
+      </div>
+
+      {/* Small dashboard preview */}
+      <div className="scene-float scene-dashboard">
+        <div className="scene-dashboard-card">
+          <div className="flex items-center justify-between">
+            <span className="scene-dashboard-heading">OVERVIEW</span>
+            <TrendingUp size={15} />
+          </div>
+
+          <div className="flex items-end justify-between mt-3">
+            <div>
+              <p className="scene-dashboard-caption">Sales</p>
+              <p className="scene-dashboard-value">+12.8%</p>
+            </div>
+
+            <div className="scene-bars">
+              <span />
+              <span />
+              <span />
+              <span />
+              <span />
+              <span />
+            </div>
+          </div>
+
+          <div className="scene-dashboard-footer">
+            <CheckCircle2 size={12} />
+            <span>All systems organised</span>
+          </div>
         </div>
       </div>
 
@@ -114,24 +150,23 @@ function Login() {
   };
 
   return (
-    <div className="min-h-screen flex bg-[#F6F3F6]">
-
+    <div className="min-h-screen flex bg-[#F7F4F7]">
       <style>{`
         @keyframes sceneFloat {
           0%, 100% {
-            transform: translateY(0) rotate(-7deg);
+            transform: translateY(0) rotate(-6deg);
           }
           50% {
-            transform: translateY(-19px) rotate(-2deg);
+            transform: translateY(-17px) rotate(-2deg);
           }
         }
 
         @keyframes sceneFloatReverse {
           0%, 100% {
-            transform: translateY(0) rotate(8deg);
+            transform: translateY(0) rotate(7deg);
           }
           50% {
-            transform: translateY(17px) rotate(14deg);
+            transform: translateY(14px) rotate(12deg);
           }
         }
 
@@ -140,24 +175,41 @@ function Login() {
             transform: translate(0, 0);
           }
           50% {
-            transform: translate(12px, -12px);
+            transform: translate(10px, -10px);
           }
         }
 
         @keyframes sceneTwinkle {
           0%, 100% {
-            opacity: 0.5;
-            transform: scale(0.8) rotate(0deg);
+            opacity: 0.45;
+            transform: scale(0.85) rotate(0deg);
           }
           50% {
             opacity: 1;
-            transform: scale(1.3) rotate(25deg);
+            transform: scale(1.25) rotate(22deg);
           }
         }
 
         .login-scene {
-          height: 285px;
+          height: 305px;
           overflow: visible;
+        }
+
+        .scene-backdrop {
+          position: absolute;
+          width: 270px;
+          height: 245px;
+          left: 50%;
+          top: 22px;
+          transform: translateX(-50%);
+          border-radius: 48%;
+          background: radial-gradient(
+            ellipse,
+            rgba(220, 204, 230, 0.55),
+            rgba(246, 238, 246, 0.15) 70%,
+            transparent 100%
+          );
+          filter: blur(8px);
         }
 
         .scene-float {
@@ -168,31 +220,31 @@ function Login() {
         }
 
         .scene-parcel {
-          left: 34%;
-          top: 35px;
-          z-index: 2;
+          left: 36%;
+          top: 27px;
+          z-index: 3;
           animation: sceneFloat 4.5s ease-in-out infinite;
         }
 
         .scene-glossy-box {
-          width: 155px;
+          width: 150px;
           height: 140px;
           display: flex;
           align-items: center;
           justify-content: center;
           color: #5C4D61;
-          border: 2px solid rgba(255,255,255,0.85);
+          border: 2px solid rgba(255,255,255,0.9);
           border-radius: 30px 30px 40px 40px;
           background: linear-gradient(
             145deg,
-            #FFF6FF 0%,
+            #FFF8FF 0%,
             #DDC5EB 48%,
             #AA8FC1 100%
           );
           box-shadow:
-            0 22px 35px rgba(92,77,97,0.25),
+            0 22px 38px rgba(92,77,97,0.24),
             inset 6px 7px 15px rgba(255,255,255,0.9),
-            inset -6px -8px 14px rgba(92,77,97,0.16);
+            inset -6px -8px 14px rgba(92,77,97,0.15);
           position: relative;
           overflow: hidden;
         }
@@ -205,7 +257,7 @@ function Login() {
           top: -25px;
           left: -30px;
           transform: rotate(30deg);
-          background: rgba(255,255,255,0.4);
+          background: rgba(255,255,255,0.42);
         }
 
         .scene-label {
@@ -217,21 +269,21 @@ function Login() {
         }
 
         .scene-bag {
-          left: 5%;
-          top: 125px;
-          z-index: 3;
+          left: 7%;
+          top: 122px;
+          z-index: 4;
           animation: sceneFloatReverse 5s ease-in-out infinite;
         }
 
         .scene-small-box {
-          width: 95px;
-          height: 95px;
+          width: 88px;
+          height: 88px;
           display: flex;
           align-items: center;
           justify-content: center;
-          border-radius: 25px;
+          border-radius: 24px;
           box-shadow:
-            0 18px 28px rgba(163,111,103,0.25),
+            0 18px 28px rgba(163,111,103,0.23),
             inset 5px 6px 13px rgba(255,255,255,0.85);
         }
 
@@ -241,21 +293,21 @@ function Login() {
         }
 
         .scene-invoice {
-          right: 3%;
-          top: 70px;
-          z-index: 1;
+          right: 4%;
+          top: 62px;
+          z-index: 2;
           animation: sceneFloat 5.5s ease-in-out infinite reverse;
         }
 
         .scene-paper {
-          width: 88px;
-          height: 108px;
-          padding: 15px;
+          width: 84px;
+          height: 106px;
+          padding: 14px;
           border-radius: 12px;
           color: #6B5B70;
           background: linear-gradient(145deg, #FFFFFF, #E8DCEC);
           box-shadow:
-            0 18px 28px rgba(75,57,79,0.22),
+            0 18px 28px rgba(75,57,79,0.2),
             inset 3px 3px 8px white;
         }
 
@@ -271,10 +323,80 @@ function Login() {
           width: 65%;
         }
 
+        .scene-dashboard {
+          left: 27%;
+          bottom: 0;
+          z-index: 5;
+          animation: sceneFloatReverse 6s ease-in-out infinite;
+        }
+
+        .scene-dashboard-card {
+          width: 174px;
+          padding: 12px 14px;
+          border: 1px solid rgba(255,255,255,0.95);
+          border-radius: 13px;
+          color: #66566A;
+          background: rgba(255,255,255,0.88);
+          box-shadow:
+            0 16px 30px rgba(77,62,82,0.15),
+            inset 0 1px 5px white;
+          backdrop-filter: blur(12px);
+        }
+
+        .scene-dashboard-heading {
+          font-size: 8px;
+          font-weight: 800;
+          letter-spacing: 0.13em;
+        }
+
+        .scene-dashboard-caption {
+          font-size: 9px;
+          color: #928497;
+        }
+
+        .scene-dashboard-value {
+          font-size: 18px;
+          font-weight: 700;
+          color: #6B5B70;
+        }
+
+        .scene-bars {
+          display: flex;
+          align-items: end;
+          gap: 3px;
+          height: 28px;
+        }
+
+        .scene-bars span {
+          display: block;
+          width: 6px;
+          border-radius: 4px 4px 1px 1px;
+          background: #C6ACD3;
+        }
+
+        .scene-bars span:nth-child(1) { height: 35%; }
+        .scene-bars span:nth-child(2) { height: 55%; }
+        .scene-bars span:nth-child(3) { height: 45%; }
+        .scene-bars span:nth-child(4) { height: 75%; }
+        .scene-bars span:nth-child(5) { height: 62%; }
+        .scene-bars span:nth-child(6) { height: 100%; }
+
+        .scene-dashboard-footer {
+          display: flex;
+          align-items: center;
+          gap: 5px;
+          border-top: 1px solid #EEE8F0;
+          margin-top: 9px;
+          padding-top: 7px;
+          color: #72836D;
+          font-size: 8px;
+          font-weight: 600;
+        }
+
         .scene-cloud {
           position: absolute;
           border-radius: 999px;
-          background: rgba(255,255,255,0.65);
+          background: rgba(255,255,255,0.7);
           box-shadow: 0 8px 20px rgba(255,255,255,0.25);
           animation: sceneDrift 7s ease-in-out infinite;
         }
@@ -282,15 +404,15 @@ function Login() {
         .scene-cloud-one {
           width: 85px;
           height: 30px;
-          left: 26%;
-          top: 22px;
+          left: 25%;
+          top: 16px;
         }
 
         .scene-cloud-two {
           width: 70px;
           height: 25px;
-          right: 10%;
-          bottom: 15px;
+          right: 8%;
+          bottom: 22px;
           animation-delay: -3s;
         }
 
@@ -302,27 +424,33 @@ function Login() {
 
         .sparkle-one {
           top: 12px;
-          left: 19%;
+          left: 17%;
         }
 
         .sparkle-two {
-          right: 17%;
-          top: 5px;
+          right: 15%;
+          top: 0;
           animation-delay: 1s;
         }
 
         .sparkle-three {
-          right: 26%;
-          bottom: 5px;
+          right: 24%;
+          bottom: 15px;
           animation-delay: 1.8s;
+        }
+
+        @media (max-width: 1023px) {
+          .login-scene {
+            height: 275px;
+          }
         }
 
         @media (max-width: 480px) {
           .login-scene {
-            height: 220px;
-            transform: scale(0.82);
+            height: 235px;
+            transform: scale(0.85);
             transform-origin: center top;
-            margin-bottom: -35px;
+            margin-bottom: -25px;
           }
         }
 
@@ -338,7 +466,7 @@ function Login() {
       <section className="hidden lg:flex lg:w-[48%] bg-[#DFDAE1] px-12 xl:px-20 py-12 flex-col justify-between gap-10">
         <Brand />
 
-        <div className="max-w-lg">
+        <div className="max-w-lg -mt-8">
           <h1 className="text-5xl xl:text-6xl leading-[1.15] text-[#382B3C]">
             <span className="font-serif italic text-[#5C4D61]">
               Work smarter.
@@ -353,37 +481,51 @@ function Login() {
             Bring your people, products, inventory and daily
             operations together in one organised workspace.
           </p>
+
+          <div className="flex flex-wrap gap-2 mt-7">
+            {["People", "Inventory", "Operations"].map((item) => (
+              <span
+                key={item}
+                className="px-3 py-2 border border-[#C9C0CC] text-xs font-medium tracking-wide text-[#625568] bg-white/30"
+              >
+                {item}
+              </span>
+            ))}
+          </div>
         </div>
 
-        <p className="text-xs text-[#5F5365]">
-          ERP Management System
-        </p>
+        <div>
+          <p className="text-xs text-[#5F5365]">
+            ERP Management System
+          </p>
+        </div>
       </section>
 
       {/* Right login panel */}
-      <main className="w-full lg:w-1/2 flex items-center justify-center px-6 py-8 sm:px-12">
-        <div className="w-full max-w-[420px]">
+      <main className="w-full lg:w-[52%] flex items-center justify-center px-6 py-8 sm:px-12 lg:px-14">
+        <div className="w-full max-w-[430px]">
 
-          <div className="lg:hidden mb-4">
+          <div className="lg:hidden mb-3">
             <Brand />
           </div>
 
-          {/* Larger floating illustration */}
-          <div className="mb-1 sm:mb-3">
+          <div className="mb-1">
             <FloatingIllustration />
           </div>
 
-          <p className="font-serif italic text-xl text-[#7D6E80] mb-2">
-            Welcome back
-          </p>
+          <div className="mb-7">
+            <p className="font-serif italic text-xl text-[#7D6E80] mb-2">
+              Welcome back
+            </p>
 
-          <h2 className="text-3xl sm:text-4xl font-semibold text-[#382B3C]">
-            Sign in to your account
-          </h2>
+            <h2 className="text-3xl sm:text-4xl font-semibold text-[#382B3C] tracking-tight">
+              Sign in to your account
+            </h2>
 
-          <p className="text-[15px] text-[#6F6874] mt-3 mb-8">
-            Enter your details to access your workspace.
-          </p>
+            <p className="text-[15px] text-[#6F6874] mt-3">
+              Enter your details to access your workspace.
+            </p>
+          </div>
 
           <form onSubmit={handleLogin} className="space-y-5">
             <div>
@@ -462,6 +604,11 @@ function Login() {
             >
               {loading ? "Signing in..." : "Sign in"}
             </button>
+
+            <div className="flex items-center justify-center gap-2 pt-1 text-xs text-[#8A7F8D]">
+              <LockKeyhole size={13} strokeWidth={1.8} />
+              <span>Secure workspace access</span>
+            </div>
           </form>
         </div>
       </main>
