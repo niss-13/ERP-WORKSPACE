@@ -13,8 +13,6 @@ import {
   FileText,
   Sparkles,
   LockKeyhole,
-  TrendingUp,
-  CheckCircle2,
 } from "lucide-react";
 
 const inputClass =
@@ -34,30 +32,31 @@ function Brand() {
   );
 }
 
-// Decorative floating business illustration
+// Three softly floating objects arranged diagonally
 function FloatingIllustration() {
   return (
-    <div className="login-scene relative w-full max-w-[450px] mx-auto" aria-hidden="true">
+    <div
+      className="login-scene relative"
+      aria-hidden="true"
+    >
       <div className="scene-backdrop" />
-      <div className="scene-cloud scene-cloud-one" />
-      <div className="scene-cloud scene-cloud-two" />
 
-      {/* Main floating parcel */}
+      {/* Main parcel */}
       <div className="scene-float scene-parcel">
         <div className="scene-glossy-box">
-          <Package size={64} strokeWidth={1.3} />
+          <Package size={65} strokeWidth={1.3} />
         </div>
         <div className="scene-label">Your business</div>
       </div>
 
-      {/* Floating shopping bag */}
+      {/* Shopping bag */}
       <div className="scene-float scene-bag">
         <div className="scene-small-box scene-peach">
           <ShoppingBag size={40} strokeWidth={1.5} />
         </div>
       </div>
 
-      {/* Floating invoice */}
+      {/* Invoice */}
       <div className="scene-float scene-invoice">
         <div className="scene-paper">
           <FileText size={35} strokeWidth={1.5} />
@@ -67,41 +66,9 @@ function FloatingIllustration() {
         </div>
       </div>
 
-      {/* Small dashboard preview */}
-      <div className="scene-float scene-dashboard">
-        <div className="scene-dashboard-card">
-          <div className="flex items-center justify-between">
-            <span className="scene-dashboard-heading">OVERVIEW</span>
-            <TrendingUp size={15} />
-          </div>
-
-          <div className="flex items-end justify-between mt-3">
-            <div>
-              <p className="scene-dashboard-caption">Sales</p>
-              <p className="scene-dashboard-value">+12.8%</p>
-            </div>
-
-            <div className="scene-bars">
-              <span />
-              <span />
-              <span />
-              <span />
-              <span />
-              <span />
-            </div>
-          </div>
-
-          <div className="scene-dashboard-footer">
-            <CheckCircle2 size={12} />
-            <span>All systems organised</span>
-          </div>
-        </div>
-      </div>
-
-      {/* Decorative elements */}
-      <Sparkles className="scene-sparkle sparkle-one" size={25} />
+      {/* Minimal decorative sparkles */}
+      <Sparkles className="scene-sparkle sparkle-one" size={23} />
       <Sparkles className="scene-sparkle sparkle-two" size={19} />
-      <Sparkles className="scene-sparkle sparkle-three" size={22} />
     </div>
   );
 }
@@ -157,59 +124,53 @@ function Login() {
             transform: translateY(0) rotate(-6deg);
           }
           50% {
-            transform: translateY(-17px) rotate(-2deg);
+            transform: translateY(-13px) rotate(-2deg);
           }
         }
 
         @keyframes sceneFloatReverse {
           0%, 100% {
-            transform: translateY(0) rotate(7deg);
+            transform: translateY(0) rotate(8deg);
           }
           50% {
-            transform: translateY(14px) rotate(12deg);
-          }
-        }
-
-        @keyframes sceneDrift {
-          0%, 100% {
-            transform: translate(0, 0);
-          }
-          50% {
-            transform: translate(10px, -10px);
+            transform: translateY(11px) rotate(12deg);
           }
         }
 
         @keyframes sceneTwinkle {
           0%, 100% {
-            opacity: 0.45;
-            transform: scale(0.85) rotate(0deg);
+            opacity: 0.4;
+            transform: scale(0.9) rotate(0deg);
           }
           50% {
-            opacity: 1;
-            transform: scale(1.25) rotate(22deg);
+            opacity: 0.85;
+            transform: scale(1.12) rotate(18deg);
           }
         }
 
         .login-scene {
-          height: 305px;
+          width: calc(100% + 100px);
+          max-width: 540px;
+          height: 300px;
+          margin-left: -50px;
           overflow: visible;
         }
 
         .scene-backdrop {
           position: absolute;
-          width: 270px;
-          height: 245px;
-          left: 50%;
-          top: 22px;
+          width: 340px;
+          height: 265px;
+          left: 48%;
+          top: 10px;
           transform: translateX(-50%);
-          border-radius: 48%;
+          border-radius: 50%;
           background: radial-gradient(
             ellipse,
-            rgba(220, 204, 230, 0.55),
-            rgba(246, 238, 246, 0.15) 70%,
+            rgba(220, 204, 230, 0.43),
+            rgba(246, 238, 246, 0.12) 68%,
             transparent 100%
           );
-          filter: blur(8px);
+          filter: blur(12px);
         }
 
         .scene-float {
@@ -219,16 +180,17 @@ function Login() {
           align-items: center;
         }
 
+        /* Main object: slightly above the centre */
         .scene-parcel {
-          left: 36%;
-          top: 27px;
+          left: 39%;
+          top: 12px;
           z-index: 3;
-          animation: sceneFloat 4.5s ease-in-out infinite;
+          animation: sceneFloat 5s ease-in-out infinite;
         }
 
         .scene-glossy-box {
-          width: 150px;
-          height: 140px;
+          width: 155px;
+          height: 142px;
           display: flex;
           align-items: center;
           justify-content: center;
@@ -242,9 +204,9 @@ function Login() {
             #AA8FC1 100%
           );
           box-shadow:
-            0 22px 38px rgba(92,77,97,0.24),
+            0 20px 34px rgba(92,77,97,0.20),
             inset 6px 7px 15px rgba(255,255,255,0.9),
-            inset -6px -8px 14px rgba(92,77,97,0.15);
+            inset -6px -8px 14px rgba(92,77,97,0.13);
           position: relative;
           overflow: hidden;
         }
@@ -257,7 +219,7 @@ function Login() {
           top: -25px;
           left: -30px;
           transform: rotate(30deg);
-          background: rgba(255,255,255,0.42);
+          background: rgba(255,255,255,0.38);
         }
 
         .scene-label {
@@ -268,22 +230,23 @@ function Login() {
           font-weight: 700;
         }
 
+        /* Peach object: upper-left */
         .scene-bag {
-          left: 7%;
-          top: 122px;
+          left: 12%;
+          top: 105px;
           z-index: 4;
-          animation: sceneFloatReverse 5s ease-in-out infinite;
+          animation: sceneFloatReverse 5.5s ease-in-out infinite;
         }
 
         .scene-small-box {
-          width: 88px;
-          height: 88px;
+          width: 91px;
+          height: 91px;
           display: flex;
           align-items: center;
           justify-content: center;
-          border-radius: 24px;
+          border-radius: 25px;
           box-shadow:
-            0 18px 28px rgba(163,111,103,0.23),
+            0 17px 27px rgba(163,111,103,0.20),
             inset 5px 6px 13px rgba(255,255,255,0.85);
         }
 
@@ -292,22 +255,23 @@ function Login() {
           background: linear-gradient(145deg, #FFF0E5, #EBAE99);
         }
 
+        /* Invoice: lower-right */
         .scene-invoice {
-          right: 4%;
-          top: 62px;
+          right: 8%;
+          top: 137px;
           z-index: 2;
           animation: sceneFloat 5.5s ease-in-out infinite reverse;
         }
 
         .scene-paper {
-          width: 84px;
-          height: 106px;
-          padding: 14px;
+          width: 88px;
+          height: 108px;
+          padding: 15px;
           border-radius: 12px;
           color: #6B5B70;
           background: linear-gradient(145deg, #FFFFFF, #E8DCEC);
           box-shadow:
-            0 18px 28px rgba(75,57,79,0.2),
+            0 17px 27px rgba(75,57,79,0.17),
             inset 3px 3px 8px white;
         }
 
@@ -323,134 +287,38 @@ function Login() {
           width: 65%;
         }
 
-        .scene-dashboard {
-          left: 27%;
-          bottom: 0;
-          z-index: 5;
-          animation: sceneFloatReverse 6s ease-in-out infinite;
-        }
-
-        .scene-dashboard-card {
-          width: 174px;
-          padding: 12px 14px;
-          border: 1px solid rgba(255,255,255,0.95);
-          border-radius: 13px;
-          color: #66566A;
-          background: rgba(255,255,255,0.88);
-          box-shadow:
-            0 16px 30px rgba(77,62,82,0.15),
-            inset 0 1px 5px white;
-          backdrop-filter: blur(12px);
-        }
-
-        .scene-dashboard-heading {
-          font-size: 8px;
-          font-weight: 800;
-          letter-spacing: 0.13em;
-        }
-
-        .scene-dashboard-caption {
-          font-size: 9px;
-          color: #928497;
-        }
-
-        .scene-dashboard-value {
-          font-size: 18px;
-          font-weight: 700;
-          color: #6B5B70;
-        }
-
-        .scene-bars {
-          display: flex;
-          align-items: end;
-          gap: 3px;
-          height: 28px;
-        }
-
-        .scene-bars span {
-          display: block;
-          width: 6px;
-          border-radius: 4px 4px 1px 1px;
-          background: #C6ACD3;
-        }
-
-        .scene-bars span:nth-child(1) { height: 35%; }
-        .scene-bars span:nth-child(2) { height: 55%; }
-        .scene-bars span:nth-child(3) { height: 45%; }
-        .scene-bars span:nth-child(4) { height: 75%; }
-        .scene-bars span:nth-child(5) { height: 62%; }
-        .scene-bars span:nth-child(6) { height: 100%; }
-
-        .scene-dashboard-footer {
-          display: flex;
-          align-items: center;
-          gap: 5px;
-          border-top: 1px solid #EEE8F0;
-          margin-top: 9px;
-          padding-top: 7px;
-          color: #72836D;
-          font-size: 8px;
-          font-weight: 600;
-        }
-
-        .scene-cloud {
-          position: absolute;
-          border-radius: 999px;
-          background: rgba(255,255,255,0.7);
-          box-shadow: 0 8px 20px rgba(255,255,255,0.25);
-          animation: sceneDrift 7s ease-in-out infinite;
-        }
-
-        .scene-cloud-one {
-          width: 85px;
-          height: 30px;
-          left: 25%;
-          top: 16px;
-        }
-
-        .scene-cloud-two {
-          width: 70px;
-          height: 25px;
-          right: 8%;
-          bottom: 22px;
-          animation-delay: -3s;
-        }
-
         .scene-sparkle {
           position: absolute;
           color: #9678A0;
-          animation: sceneTwinkle 3s ease-in-out infinite;
+          animation: sceneTwinkle 3.5s ease-in-out infinite;
         }
 
         .sparkle-one {
-          top: 12px;
-          left: 17%;
+          top: 30px;
+          left: 23%;
         }
 
         .sparkle-two {
-          right: 15%;
-          top: 0;
-          animation-delay: 1s;
-        }
-
-        .sparkle-three {
-          right: 24%;
-          bottom: 15px;
-          animation-delay: 1.8s;
+          right: 12%;
+          top: 38px;
+          animation-delay: 1.5s;
         }
 
         @media (max-width: 1023px) {
           .login-scene {
-            height: 275px;
+            width: 100%;
+            max-width: 500px;
+            margin-left: 0;
+            height: 280px;
           }
         }
 
         @media (max-width: 480px) {
           .login-scene {
-            height: 235px;
-            transform: scale(0.85);
+            height: 240px;
+            transform: scale(0.86);
             transform-origin: center top;
-            margin-bottom: -25px;
+            margin-bottom: -30px;
           }
         }
 
@@ -481,24 +349,11 @@ function Login() {
             Bring your people, products, inventory and daily
             operations together in one organised workspace.
           </p>
-
-          <div className="flex flex-wrap gap-2 mt-7">
-            {["People", "Inventory", "Operations"].map((item) => (
-              <span
-                key={item}
-                className="px-3 py-2 border border-[#C9C0CC] text-xs font-medium tracking-wide text-[#625568] bg-white/30"
-              >
-                {item}
-              </span>
-            ))}
-          </div>
         </div>
 
-        <div>
-          <p className="text-xs text-[#5F5365]">
-            ERP Management System
-          </p>
-        </div>
+        <p className="text-xs text-[#5F5365]">
+          ERP Management System
+        </p>
       </section>
 
       {/* Right login panel */}
