@@ -6,7 +6,7 @@ from dotenv import load_dotenv
 load_dotenv()
 
 # Database connection
-DATABASE_URL = os.getenv("DATABASE_URL")
+DATABASE_URL = os.getenv("LOCAL_DATABASE_URL")
 
 # Authentication
 SECRET_KEY = os.getenv("SECRET_KEY")
