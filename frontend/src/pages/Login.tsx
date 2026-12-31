@@ -46,6 +46,7 @@ function Login() {
   const navigate = useNavigate();
   const { refreshUser } = useAuth();
 
+  
   // Handles login using the backend API
   const handleLogin = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -64,14 +65,14 @@ function Login() {
       // Store the JWT token
       localStorage.setItem("access_token", response.data.access_token);
 
-      // Check if the user must change their password
+      // Update authentication context
+      await refreshUser();
+
+      // Redirect users who must change their password
       if (response.data.must_change_password) {
-        setMessage("You must change your password before continuing.");
+        navigate("/change-password", { replace: true });
         return;
       }
-
-      // Update the authentication context
-      await refreshUser();
 
       // Navigate to dashboard after successful login
       navigate("/dashboard", { replace: true });
@@ -82,6 +83,7 @@ function Login() {
       setLoading(false);
     }
   };
+
 
   return (
     <div className="min-h-screen flex bg-[#F6F3F6]">
