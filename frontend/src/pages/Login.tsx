@@ -11,7 +11,6 @@ import {
   Package,
   ShoppingBag,
   FileText,
-  Sparkles,
   LockKeyhole,
 } from "lucide-react";
 
@@ -21,10 +20,9 @@ const inputClass =
 function Brand() {
   return (
     <div className="flex items-center gap-3">
-      <div className="w-11 h-11 rounded-xl bg-[#6B5B70] flex items-center justify-center text-white shadow-sm">
+      <div className="w-11 h-11 rounded-xl bg-[#6B5B70] flex items-center justify-center text-white">
         <Blocks size={22} strokeWidth={1.7} />
       </div>
-
       <p className="text-sm font-bold tracking-[0.13em] text-[#382B3C]">
         ERP WORKSPACE
       </p>
@@ -32,43 +30,37 @@ function Brand() {
   );
 }
 
-// Three softly floating objects arranged diagonally
+// An asymmetrical editorial composition of three floating business objects.
 function FloatingIllustration() {
   return (
-    <div
-      className="login-scene relative"
-      aria-hidden="true"
-    >
-      <div className="scene-backdrop" />
+    <div className="login-scene" aria-hidden="true">
+      <div className="scene-glow" />
 
-      {/* Main parcel */}
-      <div className="scene-float scene-parcel">
-        <div className="scene-glossy-box">
-          <Package size={65} strokeWidth={1.3} />
-        </div>
-        <div className="scene-label">Your business</div>
-      </div>
-
-      {/* Shopping bag */}
-      <div className="scene-float scene-bag">
-        <div className="scene-small-box scene-peach">
-          <ShoppingBag size={40} strokeWidth={1.5} />
+      {/* Main parcel: the visual focal point */}
+      <div className="scene-object scene-parcel">
+        <div className="scene-parcel-face">
+          <div className="parcel-highlight" />
+          <Package size={69} strokeWidth={1.25} />
         </div>
       </div>
 
-      {/* Invoice */}
-      <div className="scene-float scene-invoice">
-        <div className="scene-paper">
-          <FileText size={35} strokeWidth={1.5} />
-          <div className="scene-paper-line" />
-          <div className="scene-paper-line short" />
-          <div className="scene-paper-line" />
+      {/* Smaller shopping bag floating independently */}
+      <div className="scene-object scene-bag">
+        <div className="scene-bag-face">
+          <ShoppingBag size={43} strokeWidth={1.4} />
         </div>
       </div>
 
-      {/* Minimal decorative sparkles */}
-      <Sparkles className="scene-sparkle sparkle-one" size={23} />
-      <Sparkles className="scene-sparkle sparkle-two" size={19} />
+      {/* Invoice, tilted in the opposite direction */}
+      <div className="scene-object scene-invoice">
+        <div className="scene-invoice-face">
+          <FileText size={34} strokeWidth={1.4} />
+          <div className="paper-line" />
+          <div className="paper-line paper-line-short" />
+          <div className="paper-line" />
+          <div className="paper-line paper-line-medium" />
+        </div>
+      </div>
     </div>
   );
 }
@@ -119,203 +111,194 @@ function Login() {
   return (
     <div className="min-h-screen flex bg-[#F7F4F7]">
       <style>{`
-        @keyframes sceneFloat {
+        @keyframes parcelFloat {
           0%, 100% {
-            transform: translateY(0) rotate(-6deg);
+            transform: translate3d(0, 0, 0) rotate(-7deg);
           }
           50% {
-            transform: translateY(-13px) rotate(-2deg);
+            transform: translate3d(0, -13px, 0) rotate(-3deg);
           }
         }
 
-        @keyframes sceneFloatReverse {
+        @keyframes bagFloat {
           0%, 100% {
-            transform: translateY(0) rotate(8deg);
+            transform: translate3d(0, 0, 0) rotate(-15deg);
           }
           50% {
-            transform: translateY(11px) rotate(12deg);
+            transform: translate3d(-5px, -12px, 0) rotate(-10deg);
           }
         }
 
-        @keyframes sceneTwinkle {
+        @keyframes invoiceFloat {
           0%, 100% {
-            opacity: 0.4;
-            transform: scale(0.9) rotate(0deg);
+            transform: translate3d(0, 0, 0) rotate(12deg);
           }
           50% {
-            opacity: 0.85;
-            transform: scale(1.12) rotate(18deg);
+            transform: translate3d(4px, -10px, 0) rotate(7deg);
           }
         }
 
         .login-scene {
+          position: relative;
           width: calc(100% + 100px);
           max-width: 540px;
-          height: 300px;
+          height: 315px;
           margin-left: -50px;
           overflow: visible;
         }
 
-        .scene-backdrop {
+        /* A restrained glow rather than a large decorative backdrop */
+        .scene-glow {
           position: absolute;
           width: 340px;
-          height: 265px;
-          left: 48%;
-          top: 10px;
+          height: 270px;
+          left: 50%;
+          top: 18px;
           transform: translateX(-50%);
           border-radius: 50%;
           background: radial-gradient(
             ellipse,
-            rgba(220, 204, 230, 0.43),
-            rgba(246, 238, 246, 0.12) 68%,
-            transparent 100%
+            rgba(221, 205, 231, 0.48) 0%,
+            rgba(238, 225, 239, 0.22) 48%,
+            transparent 75%
           );
-          filter: blur(12px);
+          filter: blur(16px);
         }
 
-        .scene-float {
+        .scene-object {
           position: absolute;
-          display: flex;
-          flex-direction: column;
-          align-items: center;
-        }
-
-        /* Main object: slightly above the centre */
-        .scene-parcel {
-          left: 39%;
-          top: 12px;
-          z-index: 3;
-          animation: sceneFloat 5s ease-in-out infinite;
-        }
-
-        .scene-glossy-box {
-          width: 155px;
-          height: 142px;
           display: flex;
           align-items: center;
           justify-content: center;
+          will-change: transform;
+        }
+
+        /* Main object sits slightly off-centre */
+        .scene-parcel {
+          left: 37%;
+          top: 25px;
+          z-index: 2;
+          animation: parcelFloat 5.5s ease-in-out infinite;
+        }
+
+        .scene-parcel-face {
+          position: relative;
+          width: 164px;
+          height: 150px;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          overflow: hidden;
           color: #5C4D61;
           border: 2px solid rgba(255,255,255,0.9);
-          border-radius: 30px 30px 40px 40px;
+          border-radius: 32px 32px 42px 42px;
           background: linear-gradient(
             145deg,
-            #FFF8FF 0%,
-            #DDC5EB 48%,
-            #AA8FC1 100%
+            #FFF9FF 0%,
+            #E4D1ED 42%,
+            #B397C6 100%
           );
           box-shadow:
-            0 20px 34px rgba(92,77,97,0.20),
-            inset 6px 7px 15px rgba(255,255,255,0.9),
-            inset -6px -8px 14px rgba(92,77,97,0.13);
-          position: relative;
-          overflow: hidden;
+            0 26px 42px rgba(92,77,97,0.19),
+            inset 7px 8px 17px rgba(255,255,255,0.85),
+            inset -7px -9px 16px rgba(92,77,97,0.13);
         }
 
-        .scene-glossy-box::before {
-          content: "";
+        .parcel-highlight {
           position: absolute;
-          width: 55px;
-          height: 170px;
+          width: 65px;
+          height: 190px;
           top: -25px;
-          left: -30px;
+          left: -25px;
           transform: rotate(30deg);
-          background: rgba(255,255,255,0.38);
+          background: linear-gradient(
+            90deg,
+            transparent,
+            rgba(255,255,255,0.42),
+            transparent
+          );
         }
 
-        .scene-label {
-          margin-top: 10px;
-          color: #6B5B70;
-          font-size: 11px;
-          letter-spacing: 0.1em;
-          font-weight: 700;
-        }
-
-        /* Peach object: upper-left */
+        /* Upper-left object */
         .scene-bag {
-          left: 12%;
-          top: 105px;
-          z-index: 4;
-          animation: sceneFloatReverse 5.5s ease-in-out infinite;
+          left: 10%;
+          top: 92px;
+          z-index: 3;
+          animation: bagFloat 6s ease-in-out infinite;
         }
 
-        .scene-small-box {
-          width: 91px;
-          height: 91px;
+        .scene-bag-face {
+          width: 100px;
+          height: 100px;
           display: flex;
           align-items: center;
           justify-content: center;
-          border-radius: 25px;
+          color: #95665E;
+          border: 1px solid rgba(255,255,255,0.9);
+          border-radius: 27px;
+          background: linear-gradient(
+            145deg,
+            #FFF4EA,
+            #EAB9A7
+          );
           box-shadow:
-            0 17px 27px rgba(163,111,103,0.20),
+            0 21px 32px rgba(163,111,103,0.19),
             inset 5px 6px 13px rgba(255,255,255,0.85);
         }
 
-        .scene-peach {
-          color: #95665E;
-          background: linear-gradient(145deg, #FFF0E5, #EBAE99);
-        }
-
-        /* Invoice: lower-right */
+        /* Lower-right object */
         .scene-invoice {
           right: 8%;
-          top: 137px;
-          z-index: 2;
-          animation: sceneFloat 5.5s ease-in-out infinite reverse;
+          top: 160px;
+          z-index: 1;
+          animation: invoiceFloat 6.5s ease-in-out infinite;
         }
 
-        .scene-paper {
-          width: 88px;
-          height: 108px;
+        .scene-invoice-face {
+          width: 91px;
+          height: 116px;
           padding: 15px;
-          border-radius: 12px;
           color: #6B5B70;
-          background: linear-gradient(145deg, #FFFFFF, #E8DCEC);
+          border: 1px solid rgba(255,255,255,0.95);
+          border-radius: 13px;
+          background: linear-gradient(
+            145deg,
+            #FFFFFF,
+            #E9DFEC
+          );
           box-shadow:
-            0 17px 27px rgba(75,57,79,0.17),
+            0 19px 31px rgba(75,57,79,0.17),
             inset 3px 3px 8px white;
         }
 
-        .scene-paper-line {
+        .paper-line {
           width: 100%;
           height: 3px;
-          margin-top: 6px;
+          margin-top: 7px;
+          border-radius: 4px;
           background: #CFC0D6;
-          border-radius: 5px;
         }
 
-        .scene-paper-line.short {
-          width: 65%;
+        .paper-line-short {
+          width: 62%;
         }
 
-        .scene-sparkle {
-          position: absolute;
-          color: #9678A0;
-          animation: sceneTwinkle 3.5s ease-in-out infinite;
-        }
-
-        .sparkle-one {
-          top: 30px;
-          left: 23%;
-        }
-
-        .sparkle-two {
-          right: 12%;
-          top: 38px;
-          animation-delay: 1.5s;
+        .paper-line-medium {
+          width: 78%;
         }
 
         @media (max-width: 1023px) {
           .login-scene {
             width: 100%;
             max-width: 500px;
+            height: 285px;
             margin-left: 0;
-            height: 280px;
           }
         }
 
         @media (max-width: 480px) {
           .login-scene {
-            height: 240px;
+            height: 245px;
             transform: scale(0.86);
             transform-origin: center top;
             margin-bottom: -30px;
@@ -323,8 +306,7 @@ function Login() {
         }
 
         @media (prefers-reduced-motion: reduce) {
-          .login-scene *,
-          .login-scene {
+          .scene-object {
             animation: none !important;
           }
         }
@@ -359,7 +341,6 @@ function Login() {
       {/* Right login panel */}
       <main className="w-full lg:w-[52%] flex items-center justify-center px-6 py-8 sm:px-12 lg:px-14">
         <div className="w-full max-w-[430px]">
-
           <div className="lg:hidden mb-3">
             <Brand />
           </div>
