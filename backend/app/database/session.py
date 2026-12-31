@@ -12,7 +12,7 @@ engine = create_engine(
     pool_recycle=300,
     pool_size=5,
     max_overflow=2,
-    pool_timeout=30,
+    pool_timeout=60,
 )
 
 # Create database sessions
