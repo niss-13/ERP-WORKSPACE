@@ -1,21 +1,11 @@
-
 import { useState, type FormEvent } from "react";
 import { useNavigate } from "react-router-dom";
 import api from "../services/api";
 import { useAuth } from "../context/AuthContext";
-
-import {
-  Blocks,
-  Eye,
-  EyeOff,
-  Package,
-  ShoppingBag,
-  FileText,
-  LockKeyhole,
-} from "lucide-react";
+import { Blocks, Eye, EyeOff, LockKeyhole, Check, IndianRupee, FileText, Package, ShoppingBag } from "lucide-react";
 
 const inputClass =
-  "w-full h-12 px-4 rounded-lg border border-[#D5CED8] bg-white text-[15px] text-[#2F2233] placeholder:text-[#948C98] outline-none focus:border-[#6B5B70] focus:ring-2 focus:ring-[#6B5B70]/20 transition";
+  "w-full h-12 px-5 rounded-full border border-[#D5CED8] bg-white/80 text-[15px] text-[#2F2233] placeholder:text-[#948C98] outline-none focus:border-[#6B5B70] focus:ring-2 focus:ring-[#6B5B70]/20 transition";
 
 function Brand() {
   return (
@@ -23,55 +13,71 @@ function Brand() {
       <div className="w-11 h-11 rounded-xl bg-[#6B5B70] flex items-center justify-center text-white">
         <Blocks size={22} strokeWidth={1.7} />
       </div>
-      <p className="text-sm font-bold tracking-[0.13em] text-[#382B3C]">
-        ERP WORKSPACE
-      </p>
+      <p className="text-sm font-bold tracking-[0.13em] text-[#382B3C]">ERP WORKSPACE</p>
     </div>
   );
 }
 
-// An asymmetrical editorial composition of three floating business objects.
+// Hero scene: a 3D parcel on a pedestal under an arch, with glass labels.
+const sceneStyles = `
+  .scene { position: relative; width: min(100%, 460px, 52vh); min-width: 260px; aspect-ratio: 1; margin: 0 auto; container-type: inline-size; }
+  .scene > * { position: absolute; }
+  .arch { left: 14%; right: 14%; top: 2%; bottom: 12%; border-radius: 50cqw 50cqw 6cqw 6cqw;
+    background: linear-gradient(#fff, rgba(255,255,255,0.1)); border: 1px solid #fff; }
+  .base { left: 16%; right: 16%; bottom: 5%; height: 18%; border-radius: 50%;
+    background: linear-gradient(#fff, #DCCFE3); box-shadow: 0 5cqw 0 -1cqw #C7B5D0, 0 10cqw 8cqw rgba(75,57,79,0.25); }
+  .box { left: 26%; top: 17%; width: 48%; filter: drop-shadow(0 5cqw 4cqw rgba(75,57,79,0.3)); animation: bob 6s ease-in-out infinite; }
+  .tag { display: flex; align-items: center; gap: 2cqw; padding: 2.5cqw 4cqw; border-radius: 99px;
+    font-size: max(12px, 3.2cqw); color: #382B3C; background: rgba(255,255,255,0.6); border: 1px solid #fff;
+    backdrop-filter: blur(12px); box-shadow: 0 3cqw 6cqw rgba(75,57,79,0.18); animation: bob 6s ease-in-out infinite; }
+  @keyframes bob { 50% { transform: translateY(-3cqw); } }
+  @media (prefers-reduced-motion: reduce) { .box, .tag { animation: none; } }
+`;
+
 function FloatingIllustration() {
   return (
-    <div className="login-scene" aria-hidden="true">
-      <div className="scene-glow" />
-
-      {/* Main parcel: the visual focal point */}
-      <div className="scene-object scene-parcel">
-        <div className="scene-parcel-face">
-          <div className="parcel-highlight" />
-          <Package size={69} strokeWidth={1.25} />
-        </div>
-      </div>
-
-      {/* Smaller shopping bag floating independently */}
-      <div className="scene-object scene-bag">
-        <div className="scene-bag-face">
-          <ShoppingBag size={43} strokeWidth={1.4} />
-        </div>
-      </div>
-
-      {/* Invoice, tilted in the opposite direction */}
-      <div className="scene-object scene-invoice">
-        <div className="scene-invoice-face">
-          <FileText size={34} strokeWidth={1.4} />
-          <div className="paper-line" />
-          <div className="paper-line paper-line-short" />
-          <div className="paper-line" />
-          <div className="paper-line paper-line-medium" />
-        </div>
-      </div>
+    <div className="scene" aria-hidden="true">
+      <style>{sceneStyles}</style>
+      <div className="arch" />
+      <div className="base" />
+      <svg className="box" viewBox="0 0 200 200">
+        <path d="M100 10 185 52 100 94 15 52Z" fill="#EBDDF3" />
+        <path d="M15 52 100 94V190L15 148Z" fill="#B99FCB" />
+        <path d="M185 52 100 94V190L185 148Z" fill="#8C739C" />
+        <path d="M48 36 133 78V112L119 107 105 122V92L20 50Z" fill="#F4C9BA" />
+      </svg>
+      <div className="tag" style={{ left: 0, top: "24%" }}><ShoppingBag size={18} />Orders</div>
+      <div className="tag" style={{ right: 0, top: "40%", animationDelay: "-2s" }}><FileText size={18} />Invoices</div>
+      <div className="tag" style={{ left: "4%", top: "64%", animationDelay: "-4s" }}><Package size={18} />Inventory</div>
     </div>
   );
 }
+
+// Badges that hop along the top edge of the sign-in card.
+const hopStyles = `
+  .hop { position: absolute; bottom: 100%; width: 46px; height: 46px; display: flex; align-items: center; justify-content: center;
+    border-radius: 15px; color: #fff; border: 2px solid #fff; transform-origin: bottom center;
+    box-shadow: 0 6px 14px rgba(75,57,79,0.25); animation: hop 2.4s infinite; }
+  @keyframes hop {
+    0%, 60%, 100% { transform: translateY(0) scale(1, 1); }
+    6% { transform: translateY(0) scale(1.18, 0.82); animation-timing-function: cubic-bezier(0.2, 0.6, 0.4, 1); }
+    30% { transform: translateY(-38px) rotate(var(--spin)) scale(0.96, 1.05); animation-timing-function: cubic-bezier(0.6, 0, 0.8, 0.4); }
+    54% { transform: translateY(0) scale(1.15, 0.85); }
+  }
+  @media (prefers-reduced-motion: reduce) { .hop { animation: none; } }
+`;
+
+const badges = [
+  { Icon: Package, left: "56%", color: "#9A7FB0", delay: "0s", spin: "-12deg" },
+  { Icon: IndianRupee, left: "68%", color: "#E3A48F", delay: "0.3s", spin: "10deg" },
+  { Icon: Check, left: "80%", color: "#7FAE9A", delay: "0.6s", spin: "14deg" },
+];
 
 function Login() {
   const [showPassword, setShowPassword] = useState(false);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-
   const [error, setError] = useState("");
-  const [message, setMessage] = useState("");
   const [loading, setLoading] = useState(false);
 
   const navigate = useNavigate();
@@ -79,19 +85,12 @@ function Login() {
 
   const handleLogin = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-
     setError("");
-    setMessage("");
     setLoading(true);
 
     try {
-      const response = await api.post("/api/auth/login", {
-        email,
-        password,
-      });
-
+      const response = await api.post("/api/auth/login", { email, password });
       localStorage.setItem("access_token", response.data.access_token);
-
       await refreshUser();
 
       if (response.data.must_change_password) {
@@ -109,338 +108,80 @@ function Login() {
   };
 
   return (
-    <div className="min-h-screen flex bg-[#F7F4F7]">
-      <style>{`
-        @keyframes parcelFloat {
-          0%, 100% {
-            transform: translate3d(0, 0, 0) rotate(-7deg);
-          }
-          50% {
-            transform: translate3d(0, -13px, 0) rotate(-3deg);
-          }
-        }
-
-        @keyframes bagFloat {
-          0%, 100% {
-            transform: translate3d(0, 0, 0) rotate(-15deg);
-          }
-          50% {
-            transform: translate3d(-5px, -12px, 0) rotate(-10deg);
-          }
-        }
-
-        @keyframes invoiceFloat {
-          0%, 100% {
-            transform: translate3d(0, 0, 0) rotate(12deg);
-          }
-          50% {
-            transform: translate3d(4px, -10px, 0) rotate(7deg);
-          }
-        }
-
-        .login-scene {
-          position: relative;
-          width: calc(100% + 100px);
-          max-width: 540px;
-          height: 315px;
-          margin-left: -50px;
-          overflow: visible;
-        }
-
-        /* A restrained glow rather than a large decorative backdrop */
-        .scene-glow {
-          position: absolute;
-          width: 340px;
-          height: 270px;
-          left: 50%;
-          top: 18px;
-          transform: translateX(-50%);
-          border-radius: 50%;
-          background: radial-gradient(
-            ellipse,
-            rgba(221, 205, 231, 0.48) 0%,
-            rgba(238, 225, 239, 0.22) 48%,
-            transparent 75%
-          );
-          filter: blur(16px);
-        }
-
-        .scene-object {
-          position: absolute;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          will-change: transform;
-        }
-
-        /* Main object sits slightly off-centre */
-        .scene-parcel {
-          left: 37%;
-          top: 25px;
-          z-index: 2;
-          animation: parcelFloat 5.5s ease-in-out infinite;
-        }
-
-        .scene-parcel-face {
-          position: relative;
-          width: 164px;
-          height: 150px;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          overflow: hidden;
-          color: #5C4D61;
-          border: 2px solid rgba(255,255,255,0.9);
-          border-radius: 32px 32px 42px 42px;
-          background: linear-gradient(
-            145deg,
-            #FFF9FF 0%,
-            #E4D1ED 42%,
-            #B397C6 100%
-          );
-          box-shadow:
-            0 26px 42px rgba(92,77,97,0.19),
-            inset 7px 8px 17px rgba(255,255,255,0.85),
-            inset -7px -9px 16px rgba(92,77,97,0.13);
-        }
-
-        .parcel-highlight {
-          position: absolute;
-          width: 65px;
-          height: 190px;
-          top: -25px;
-          left: -25px;
-          transform: rotate(30deg);
-          background: linear-gradient(
-            90deg,
-            transparent,
-            rgba(255,255,255,0.42),
-            transparent
-          );
-        }
-
-        /* Upper-left object */
-        .scene-bag {
-          left: 10%;
-          top: 92px;
-          z-index: 3;
-          animation: bagFloat 6s ease-in-out infinite;
-        }
-
-        .scene-bag-face {
-          width: 100px;
-          height: 100px;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          color: #95665E;
-          border: 1px solid rgba(255,255,255,0.9);
-          border-radius: 27px;
-          background: linear-gradient(
-            145deg,
-            #FFF4EA,
-            #EAB9A7
-          );
-          box-shadow:
-            0 21px 32px rgba(163,111,103,0.19),
-            inset 5px 6px 13px rgba(255,255,255,0.85);
-        }
-
-        /* Lower-right object */
-        .scene-invoice {
-          right: 8%;
-          top: 160px;
-          z-index: 1;
-          animation: invoiceFloat 6.5s ease-in-out infinite;
-        }
-
-        .scene-invoice-face {
-          width: 91px;
-          height: 116px;
-          padding: 15px;
-          color: #6B5B70;
-          border: 1px solid rgba(255,255,255,0.95);
-          border-radius: 13px;
-          background: linear-gradient(
-            145deg,
-            #FFFFFF,
-            #E9DFEC
-          );
-          box-shadow:
-            0 19px 31px rgba(75,57,79,0.17),
-            inset 3px 3px 8px white;
-        }
-
-        .paper-line {
-          width: 100%;
-          height: 3px;
-          margin-top: 7px;
-          border-radius: 4px;
-          background: #CFC0D6;
-        }
-
-        .paper-line-short {
-          width: 62%;
-        }
-
-        .paper-line-medium {
-          width: 78%;
-        }
-
-        @media (max-width: 1023px) {
-          .login-scene {
-            width: 100%;
-            max-width: 500px;
-            height: 285px;
-            margin-left: 0;
-          }
-        }
-
-        @media (max-width: 480px) {
-          .login-scene {
-            height: 245px;
-            transform: scale(0.86);
-            transform-origin: center top;
-            margin-bottom: -30px;
-          }
-        }
-
-        @media (prefers-reduced-motion: reduce) {
-          .scene-object {
-            animation: none !important;
-          }
-        }
-      `}</style>
-
-      {/* Left branding panel */}
-      <section className="hidden lg:flex lg:w-[48%] bg-[#DFDAE1] px-12 xl:px-20 py-12 flex-col justify-between gap-10">
+    <div className="min-h-screen flex bg-gradient-to-br from-[#F7F4F7] to-[#F6ECEF]">
+      <section className="hidden lg:flex lg:w-[48%] px-12 xl:px-20 py-10 flex-col gap-6 m-3 rounded-[36px] bg-[linear-gradient(160deg,#D9DDF0_0%,#E6D6EA_50%,#F5DFDD_100%)]">
         <Brand />
 
-        <div className="max-w-lg -mt-8">
-          <h1 className="text-5xl xl:text-6xl leading-[1.15] text-[#382B3C]">
-            <span className="font-serif italic text-[#5C4D61]">
-              Work smarter.
-            </span>
-            <br />
-            <span className="font-semibold tracking-tight">
-              Stay organised.
-            </span>
-          </h1>
+        <div className="flex-1 flex flex-col justify-center gap-6">
+          <FloatingIllustration />
 
-          <p className="text-base leading-7 text-[#5F5365] mt-6 max-w-md">
-            Bring your people, products, inventory and daily
-            operations together in one organised workspace.
-          </p>
+          <div className="max-w-lg">
+            <h1 className="text-5xl xl:text-6xl leading-[1.15] text-[#382B3C]">
+              <span className="font-serif italic text-[#5C4D61]">Work smarter.</span>
+              <br />
+              <span className="font-semibold tracking-tight">Stay organised.</span>
+            </h1>
+            <p className="text-base leading-7 text-[#5F5365] mt-5 max-w-md">
+              Bring your people, products, inventory and daily operations
+              together in one organised workspace.
+            </p>
+          </div>
         </div>
 
-        <p className="text-xs text-[#5F5365]">
-          ERP Management System
-        </p>
+        <p className="text-xs text-[#5F5365]">ERP Management System</p>
       </section>
 
-      {/* Right login panel */}
-      <main className="w-full lg:w-[52%] flex items-center justify-center px-6 py-8 sm:px-12 lg:px-14">
-        <div className="w-full max-w-[430px]">
-          <div className="lg:hidden mb-3">
+      <main className="w-full lg:w-[52%] flex items-center justify-center px-6 py-8 sm:px-12">
+        <div className="relative mt-20 w-full max-w-[470px] rounded-[32px] bg-white/50 border border-white p-6 sm:p-9 shadow-[0_24px_60px_rgba(107,91,112,0.12)] backdrop-blur-xl">
+          <style>{hopStyles}</style>
+          {badges.map(({ Icon, left, color, delay, spin }) => (
+            <div key={color} className="hop" aria-hidden="true"
+              style={{ left, background: color, animationDelay: delay, ["--spin" as string]: spin }}>
+              <Icon size={22} strokeWidth={2.2} />
+            </div>
+          ))}
+
+          <div className="lg:hidden mb-6">
             <Brand />
           </div>
 
-          <div className="mb-1">
-            <FloatingIllustration />
-          </div>
+          <p className="font-serif italic text-xl text-[#7D6E80] mb-2">Welcome back</p>
+          <h2 className="text-3xl sm:text-4xl font-semibold text-[#382B3C] tracking-tight">
+            Sign in to your account
+          </h2>
+          <p className="text-[15px] text-[#6F6874] mt-3 mb-7">
+            Enter your details to access your workspace.
+          </p>
 
-          <div className="mb-7">
-            <p className="font-serif italic text-xl text-[#7D6E80] mb-2">
-              Welcome back
-            </p>
-
-            <h2 className="text-3xl sm:text-4xl font-semibold text-[#382B3C] tracking-tight">
-              Sign in to your account
-            </h2>
-
-            <p className="text-[15px] text-[#6F6874] mt-3">
-              Enter your details to access your workspace.
-            </p>
-          </div>
-
-          <form onSubmit={handleLogin} className="space-y-5">
+          <form onSubmit={handleLogin} className="space-y-4">
             <div>
-              <label
-                htmlFor="email"
-                className="block text-sm font-medium text-[#2F2233] mb-2"
-              >
-                Email address
-              </label>
-
-              <input
-                id="email"
-                type="email"
-                autoComplete="email"
-                placeholder="name@company.com"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                required
-                className={inputClass}
-              />
+              <label htmlFor="email" className="block text-sm mb-1.5">Email address</label>
+              <input id="email" type="email" autoComplete="email" required className={inputClass}
+                placeholder="name@company.com" value={email} onChange={(e) => setEmail(e.target.value)} />
             </div>
 
             <div>
-              <label
-                htmlFor="password"
-                className="block text-sm font-medium text-[#2F2233] mb-2"
-              >
-                Password
-              </label>
-
+              <label htmlFor="password" className="block text-sm mb-1.5">Password</label>
               <div className="relative">
-                <input
-                  id="password"
-                  type={showPassword ? "text" : "password"}
-                  autoComplete="current-password"
-                  placeholder="Enter your password"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  required
-                  className={`${inputClass} pr-12`}
-                />
-
-                <button
-                  type="button"
-                  onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-2 top-1/2 -translate-y-1/2 p-2 rounded-md text-[#6F6874] hover:text-[#2F2233] focus-visible:outline-2 focus-visible:outline-[#6B5B70]"
-                  aria-label={showPassword ? "Hide password" : "Show password"}
-                >
+                <input id="password" type={showPassword ? "text" : "password"} autoComplete="current-password"
+                  required className={inputClass} style={{ paddingRight: 52 }} placeholder="Enter your password"
+                  value={password} onChange={(e) => setPassword(e.target.value)} />
+                <button type="button" onClick={() => setShowPassword(!showPassword)}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 p-2 rounded-full"
+                  aria-label={showPassword ? "Hide password" : "Show password"}>
                   {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
                 </button>
               </div>
             </div>
 
             {error && (
-              <p
-                role="alert"
-                className="text-sm text-red-700 bg-red-50 rounded-lg px-4 py-3"
-              >
-                {error}
-              </p>
+              <p role="alert" className="text-sm text-red-700 bg-red-50 rounded-2xl px-4 py-3">{error}</p>
             )}
 
-            {message && (
-              <p
-                role="status"
-                className="text-sm text-[#4F3854] bg-[#F0E9F2] rounded-lg px-4 py-3"
-              >
-                {message}
-              </p>
-            )}
-
-            <button
-              type="submit"
-              disabled={loading}
-              className="w-full h-12 bg-[#6B5B70] hover:bg-[#594B5E] disabled:opacity-60 text-white rounded-lg text-[15px] font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#6B5B70]"
-            >
+            <button type="submit" disabled={loading}
+              className="w-full h-12 rounded-full bg-[#6B5B70] hover:bg-[#594B5E] disabled:opacity-60 text-white transition-colors">
               {loading ? "Signing in..." : "Sign in"}
             </button>
-
             <div className="flex items-center justify-center gap-2 pt-1 text-xs text-[#8A7F8D]">
               <LockKeyhole size={13} strokeWidth={1.8} />
               <span>Secure workspace access</span>
