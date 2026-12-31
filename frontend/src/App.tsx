@@ -15,6 +15,7 @@ import Sales from "./pages/Sales";
 import Invoices from "./pages/Invoices";
 import Categories from "./pages/Categories";
 import ChangePassword from "./pages/ChangePassword";
+import UserManagement from "./pages/UserManagement";
 
 import Login from "./pages/Login";
 import ProtectedRoute from "./components/ProtectedRoute";
@@ -25,7 +26,6 @@ function App() {
     <AuthProvider>
       <BrowserRouter>
         <Routes>
-
           {/* Login page */}
           <Route path="/login" element={<Login />} />
 
@@ -54,12 +54,21 @@ function App() {
                 <Route path="/invoices" element={<Invoices />} />
               </Route>
 
+              {/* Pages accessible only to Admin */}
+              <Route
+                element={<RoleProtectedRoute allowedRoles={["Admin"]} />}
+              >
+                <Route
+                  path="/users"
+                  element={<UserManagement />}
+                />
+              </Route>
+
             </Route>
           </Route>
 
           {/* Redirect homepage */}
           <Route path="/" element={<Navigate to="/dashboard" replace />} />
-
         </Routes>
       </BrowserRouter>
     </AuthProvider>

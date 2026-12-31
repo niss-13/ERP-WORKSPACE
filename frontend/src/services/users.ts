@@ -1,6 +1,9 @@
 
 import api from "./api";
 
+// Roles that Admin can create
+export type UserRole = "Manager" | "Employee";
+
 // Information about a user account
 export interface UserAccount {
   id: number;
@@ -21,12 +24,28 @@ export const getUsers = async (): Promise<UserAccount[]> => {
   return response.data;
 };
 
-// Create a login account for an employee
+// Create a Manager or Employee login account
 export const createUser = async (userData: {
   username: string;
   email: string;
-  role: "Employee";
+  role: UserRole;
 }): Promise<CreatedUser> => {
   const response = await api.post("/api/users/", userData);
+  return response.data;
+};
+
+// Activate or deactivate a user account
+export const updateUserStatus = async (
+  userId: number,
+  isActive: boolean
+): Promise<{ message: string }> => {
+  const response = await api.patch(
+    `/api/users/${userId}/status`,
+    null,
+    {
+      params: { is_active: isActive },
+    }
+  );
+
   return response.data;
 };
